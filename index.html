@@ -373,7 +373,7 @@ const NAMES_EN = {
   '马桶':'Toilet', '浴室柜':'Vanity', '双盆浴室柜':'Double Vanity', '淋浴房':'Shower', '淋浴区':'Shower Area', '浴缸':'Bathtub',
   '洗衣机':'Washer', '洗衣池':'Laundry Sink', '电热水器':'Water Heater', '储物柜':'Storage Cabinet', '65 寸电视':'65" TV',
   '55 寸电视':'55" TV', '对开门冰箱':'French-door Fridge', '柜机空调':'Floor AC', '挂机空调':'Wall AC', '洗碗机':'Dishwasher',
-  '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '长书桌':'Long Desk', '办公椅':'Office Chair',
+  '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '咖啡机':'Espresso Machine', '长书桌':'Long Desk', '办公椅':'Office Chair',
   '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
   '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet',
 };
@@ -395,7 +395,8 @@ function applyStaticLang(){
  *  下：2860/230/2137/233/3800 = 9260
  *  左：1267/3700/100/4250/300/293/240 = 10150
  *  右：1640/1780/1248/4649/300/1510 = 11127
- *  已按装修方案改动：阳台移门拆除；厨房移门取消（开放式厨房）；书房 / 次卧 / 主卧飘窗台拆除
+ *  已按装修方案改动：阳台移门拆除、阳台地砖与客厅通铺（800 通铺、无门槛石）；阳台外墙为落地玻璃护栏 + 上部内开窗；
+ *  厨房移门取消（开放式厨房）；书房 / 次卧 / 主卧飘窗台拆除
  * ============================================================ */
 // 墙体：[x0,y0,x1,y1,类型]  b=承重(黑) e=外墙 n=可拆非承重 low=矮墙
 const WALLS = [
@@ -406,9 +407,10 @@ const WALLS = [
   [9260,4668,9900,4908,'b'],[9260,4908,9500,5320,'b'],[9260,5320,9500,7050,'e'],[9260,7050,9500,9317,'b'],
   // 客厅南墙垛 / 阳台侧墙
   [8660,9317,9960,9617,'b'],[5227,9317,6060,9617,'b'],[9260,9617,9460,11327,'e'],[5227,9617,5460,11327,'e'],
-  // 厨房（与客卫的隔墙、600×720 柱、柱下短墙、推拉门南端门垛）；南侧朝餐厅敞开，由岛台分隔
-  [5760,0,5960,357,'e'],[5210,937,5960,1267,'b'],[5760,1267,5960,3780,'n'],[5960,3010,6560,3730,'b'],[5960,3730,6560,3850,'n'],
-  [7410,3730,7610,3850,'n'],
+  // 厨房（与客卫的隔墙、600×720 柱、柱下短墙）；南侧朝餐厅敞开，由岛台分隔
+  // 岛台东北角、贴玄关侧 200×120 的移门南端门垛已按业主要求取消（岛台与餐桌之间不再有柱）
+  [5760,0,5960,357,'e'],[5210,937,5960,1267,'b'],[5760,1267,5960,3780,'n'],
+  [5960,3010,6560,3730,'b'],[5960,3730,6560,3850,'n'],
   // 客卫南墙（门两侧）
   [5060,3780,5960,3880,'n'],[4160,3780,4210,3880,'n'],
   // 北侧外墙窗间墙
@@ -419,18 +421,20 @@ const WALLS = [
   // 左侧外墙、主卫管井 / 烟道
   [-240,1630,400,1868,'b'],[-240,1868,0,5067,'b'],[-240,5067,0,6170,'e'],[-240,6170,0,9317,'b'],
   [0,1868,100,2560,'e'],[0,2560,300,2880,'e'],
-  // 主卧门垛、主卧 / 次卧隔墙、次卧北墙
-  [2860,5067,3090,5147,'n'],[2860,6067,3090,6170,'n'],[2860,6170,3090,9317,'b'],
-  [5730,6170,6060,6614,'n'],[5860,6614,6060,9317,'b'],[3090,6170,4870,6270,'n'],[3960,6070,4160,6170,'n'],
+  // 主卧 / 次卧隔墙、次卧北墙
+  [2860,6170,3090,9317,'b'],
+  [3920,5987,4160,6070,'n'],
+  [5730,6170,6060,6614,'n'],[5860,6614,6060,9317,'b'],[3090,6170,4870,6270,'n'],[3920,6070,4160,6170,'n'],
   // 南侧原飘窗洞口两侧
   [2360,9317,3090,9617,'b'],[-240,9317,310,9617,'b'],[2360,9617,3090,10150,'e'],[-240,9617,310,10150,'e'],
 ];
-// 窗：[x0,y0,x1,y1,窗台高 m（缺省 0.9）]
+// 窗：[x0,y0,x1,y1,窗台高 m（缺省 0.9）, 类型, 附加]
+//  类型 'casement' = 阳台封窗：窗台 0（落地），下部到 rail 高度为固定玻璃护栏，上部为内开扇（非推拉）
 const WINS = [
   [5760,357,5960,937],   // 厨房
   [4310,1027,5210,1267,1.4],[400,1027,1300,1267,1.4],   // 客卫 / 主卫
   [1720,1027,3520,1267,.45],   // 书房（飘窗已拆）
-  [5460,11127,9260,11327],   // 阳台
+  [5460,11127,9260,11327,0,'casement',{rail:1.1,in:[0,-1],panels:1}],   // 阳台：落地玻璃护栏 + 上面整面一樘内开窗
   [3090,9910,5227,10150,.45],[310,9910,2360,10150,.45],   // 次卧 / 主卧（飘窗台已拆，地面延伸到窗下）
 ];
 // 墙上不装门的洞口（阳台原移门洞、原飘窗洞）；厨房移门位置按原图为完全敞开，连过梁也没有
@@ -441,7 +445,7 @@ const DOORS = [
   {name:'客卫门',rect:[4210,3780,5060,3880],h:[4210,3780],c:[1,0],o:[0,-1],len:850},
   {name:'书房门',rect:[3920,3967,4160,4917],h:[3920,4917],c:[0,-1],o:[-1,0],len:950},
   {name:'主卫门',rect:[670,4967,1440,5067],h:[1440,4967],c:[-1,0],o:[0,-1],len:770},
-  {name:'主卧门',rect:[2860,5147,3090,6067],h:[2860,5147],c:[0,1],o:[-1,0],len:920},
+  {name:'主卧门',rect:[3920,5067,4160,5987],h:[3920,5067],c:[0,1],o:[-1,0],len:920},
   {name:'次卧门',rect:[4870,6170,5730,6270],h:[5730,6270],c:[-1,0],o:[0,1],len:860},
 ];
 // 推拉门：已取消（厨房改为开放式，玄关与厨房之间只留 2.4 m 过梁的洞口）
@@ -449,17 +453,21 @@ const SLIDES = [];
 const R = (x0,y0,x1,y1) => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 const ROOMS = [
   {id:'foyer', name:'玄关', poly:[[9260,1640],[8860,1640],[8860,3420],[9660,3420],[9660,3850],[7610,3850],[7610,0],[9260,0]], mat:'tile800', at:[8235,2500]},
-  // 厨房移门取消后，原门洞的 200 墙厚并入厨房，地面与顶面连续到玄关边界 x=7610
-  {id:'kitchen', name:'厨房', poly:[[7410,3850],[6560,3850],[6560,3010],[5960,3010],[5960,0],[7610,0],[7610,3730],[7410,3730]], mat:'tile600', at:[6985,2300]},
+  // 厨房：东北角与玄关之间原移门洞的 200 墙厚并入厨房，地面连续到 x=7610；西侧绕开 600×720 柱
+  // 厨房：西侧绕开 600×720 柱；东北角门垛取消后地面补到玄关边界 x=7610、与餐厅同以 y=3850 收边
+  {id:'kitchen', name:'厨房', poly:[[6560,3850],[6560,3010],[5960,3010],[5960,0],[7610,0],[7610,3850]], mat:'tile600', at:[6985,2300]},
   {id:'gbath', name:'客卫浴', poly:[[5760,3780],[4160,3780],[4160,1267],[5760,1267]], mat:'antislip', at:[4710,2700]},
   {id:'study', name:'书房', poly:[[3920,4967],[1620,4967],[1620,1267],[3920,1267]], mat:'wood', at:[2595,1650]},
   {id:'mbath', name:'主卫浴', poly:[[1500,4967],[0,4967],[0,1868],[400,1868],[400,1267],[1500,1267]], mat:'antislip', at:[910,2700]},
   {id:'dining', name:'餐厅', poly:[[9660,4668],[9260,4668],[9260,6170],[5960,6170],[5960,3850],[9660,3850]], mat:'tile800', at:[8560,5100]},
-  {id:'hall', name:'过道', poly:[[5960,6170],[3090,6170],[3090,5067],[4160,5067],[4160,3880],[5960,3880]], mat:'tile800', at:[4960,5200]},
+  // 过道：主卧门改到书房门同一道墙后，过道西端止于 x=4160
+  {id:'hall', name:'过道', poly:[[5960,6170],[4160,6170],[4160,3880],[5960,3880]], mat:'tile800', at:[4960,5200]},
   {id:'living', name:'客厅', poly:[[9260,9317],[8660,9317],[8660,9617],[6060,9617],[6060,6170],[9260,6170]], mat:'tile800', at:[7760,6430]},
   {id:'bed2', name:'次卧', poly:[[5860,9317],[5227,9317],[5227,9910],[3090,9910],[3090,6270],[5860,6270]], mat:'wood', at:[5210,7250]},
-  {id:'master', name:'主卧室', poly:[[2860,9317],[2360,9317],[2360,9910],[310,9910],[310,9317],[0,9317],[0,5067],[2860,5067]], mat:'wood', at:[2400,7700]},
-  {id:'balcony', name:'阳台', poly:[[9260,11127],[5460,11127],[5460,9617],[9260,9617]], mat:'walnut', at:[6960,10500]},
+  // 主卧：更衣区东侧延伸到书房门那条墙线（x=3920），形成进门小过厅，主卧门与书房门同墙并列
+  {id:'master', name:'主卧室', poly:[[2860,9317],[2360,9317],[2360,9910],[310,9910],[310,9317],[0,9317],[0,5067],[3920,5067],[3920,6170],[3090,6170],[3090,9317]], mat:'wood', at:[2400,7700]},
+  // 阳台：800 地砖与客厅通铺（同一材质、无门槛石），地面与客厅连续
+  {id:'balcony', name:'阳台', poly:[[9260,11127],[5460,11127],[5460,9617],[9260,9617]], mat:'tile800', at:[6960,10500]},
 ];
 const MATS = {
   wood:    {name:'橡木地板', price:320, sw:'#d8b88a'},
@@ -500,6 +508,7 @@ const LIB = [
   {cat:'家电', items:[
     ['tv','65 寸电视',1450,80,'#1d1d1f'],['tv','55 寸电视',1230,80,'#1d1d1f'],['fridge','对开门冰箱',910,700,'#c9ced3'],
     ['aircon','柜机空调',500,380,'#f6f7f8'],['acwall','挂机空调',900,250,'#f6f7f8'],['dishwasher','洗碗机',600,600,'#c9ced3'],
+    ['coffeemaker','咖啡机',340,380,'#33363a'],
     ['ovencol','蒸烤箱高柜',600,600,'#efe6d8'],['dryer','烘干机',600,600,'#e6ebee'],['purifier','空气净化器',400,300,'#f4f4f2']]},
   {cat:'书房 · 休闲', items:[
     ['desk','长书桌',1600,700,'#d8c2a2'],['standdesk','升降桌 1.4m',1400,700,'#cbb79a'],['officechair','办公椅',620,620,'#4a4f55'],['bookshelf','大书架',1600,350,'#e2cfb4'],
@@ -517,8 +526,10 @@ function defaultFurniture(){ return [
   F('shoecab','鞋柜',9085,900,1200,350,90), F('fridge','内嵌冰箱',9310,4044,910,700,90,'#c9ced3'),
   // 厨房：L 形台面，水槽在北侧，灶台靠客卫隔墙
   F('counter','橱柜台面',6260,1505,3010,600,270), F('counter','橱柜台面',6985,300,850,600),
-  // 厨房与餐厅之间的岛台（柜门朝厨房）；紧挨岛台的柱面上挂马克杯壁柜
-  F('island','岛台',6985,3490,850,720), F('mugshelf','马克杯壁柜',6700,3430,600,280,270),
+  // 厨房与餐厅之间的岛台（柜门朝厨房）；马克杯壁柜上移做吊架，下方台面放咖啡机
+  // 柱已恢复，壁柜仍按"立柱从岛台台面托起"的方式做（不依赖柱面），咖啡站位不受影响
+  F('island','岛台',6985,3490,850,720), F('mugshelf','马克杯壁柜',6700,3430,600,280,270,'#e2cfb4',{y0:1.55,postFrom:.89}),
+  F('coffeemaker','咖啡机',6795,3330,340,380,180,'#33363a'),
   F('stove','燃气灶',6260,1750,750,450,270), F('ksink','水槽',6985,300,800,450),
   // 客卫
   F('shower','淋浴房',4610,1717,900,900), F('toilet','马桶',5410,2500,400,700,90), F('vanity','浴室柜',5410,3530,700,500,180),
@@ -555,7 +566,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v7';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v12';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -703,6 +714,7 @@ function furnSVG(t,w,d,c){
       return s;
     }
     case 'ksink': return rc(x,y,w,d,c,'rx="20"') + rc(x+w*.06,y+d*.18,w*.42,d*.66,'#fff','rx="50"') + rc(x+w*.52,y+d*.18,w*.42,d*.66,'#fff','rx="50"') + `<circle cx="0" cy="${y+d*.09}" r="22" fill="#999"/>`;
+    case 'coffeemaker': return rc(x,y,w,d,c,'rx="26"') + rc(x+w*.12,y+d*.46,w*.76,d*.3,shade(c,.72),'rx="10"') + `<circle cx="0" cy="${y+d*.4}" r="${m*.17}" fill="#c9ced3" ${ST}/>` + ln(x+w*.1,y+d*.9,x+w*.9,y+d*.9) + ln(0,y+d*.4,0,y+d*.86,'opacity=".5"');
     case 'fridge': return rc(x,y,w,d,c,'rx="30"') + ln(x,y+d*.14,x+w,y+d*.14) + ln(0,y+d*.14,0,y+d) + rc(-70,y+d*.5,40,d*.25,'#aab') + rc(30,y+d*.5,40,d*.25,'#aab');
     case 'toilet': return rc(x+w*.04,y,w*.92,d*.27,c,'rx="30"') + ec(0,y+d*.27+d*.36,w*.47,d*.36,c) + ec(0,y+d*.27+d*.4,w*.3,d*.24,'#eef4f7');
     case 'vanity': return rc(x,y,w,d,c,'rx="20"') + ec(0,y+d*.57,Math.min(w*.32,260),d*.28,'#fff') + `<circle cx="0" cy="${y+d*.17}" r="26" fill="#999"/>`;
@@ -798,11 +810,22 @@ function renderWalls(){
 function renderOpenings(){
   const WS = 'stroke="#4f7394" stroke-width="1" vector-effect="non-scaling-stroke"';
   let s = '';
-  WINS.forEach(([x0,y0,x1,y1]) => {
+  WINS.forEach(([x0,y0,x1,y1,,kind,ex]) => {
     const w = x1-x0, h = y1-y0;
     s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#f7fbfd" ${WS}/>`;
     if (w >= h) [1/3,2/3].forEach(t => s += `<line x1="${x0}" y1="${y0+h*t}" x2="${x1}" y2="${y0+h*t}" ${WS}/>`);
     else [1/3,2/3].forEach(t => s += `<line x1="${x0+w*t}" y1="${y0}" x2="${x0+w*t}" y2="${y1}" ${WS}/>`);
+    // 内开窗：按樘分格，并用虚线弧标出向室内旋开的扇——与推拉门的错位双线区分开（整面一樘不分格）
+    if (kind === 'casement' && w >= h){
+      const n = Math.max(1, (ex && ex.panels) || Math.round(w/1000)), pw = w/n;
+      for (let k = 1; k < n; k++) s += `<line x1="${x0+k*pw}" y1="${y0}" x2="${x0+k*pw}" y2="${y1}" ${WS}/>`;
+      if (n > 1) [1, n-2].forEach(k => {
+        if (k < 0 || k >= n) return;
+        const xh = x0 + k*pw, rr = pw*.92;
+        s += `<line x1="${xh}" y1="${y0}" x2="${xh}" y2="${y0-rr}" stroke="#4f7394" stroke-width=".8" opacity=".5" vector-effect="non-scaling-stroke"/>`
+           + `<path d="M${xh+rr} ${y0}A${rr} ${rr} 0 0 0 ${xh} ${y0-rr}" fill="none" stroke="#4f7394" stroke-width=".8" stroke-dasharray="5 3" opacity=".5" vector-effect="non-scaling-stroke"/>`;
+      });
+    }
   });
   const DS = 'stroke="#3d3a34" stroke-width="1" vector-effect="non-scaling-stroke"';
   DOORS.forEach(d => {
@@ -2115,6 +2138,23 @@ function buildFurniture(f){
       }
       break;
     }
+    case 'coffeemaker': {                                // 半自动咖啡机：机身 + 冲煮头 + 手柄 + 接水盘 + 蒸汽棒
+      const bm = mat('#33363a', {roughness:.38, metalness:.5}), sm = mat('#b7bcc2', {roughness:.25, metalness:.8});
+      const bd = d*.72, fy = bz + bd, cg = new THREE.Group();      // 机身进深、机身正面 z
+      cg.position.y = f.y0 ?? .89; g.add(cg);                     // 默认摆在岛台 / 台面上
+      cg.add(rbox(w, .34, bd, bm, 0, .02, bz + bd/2, .012));
+      cg.add(rbox(w - .012, .026, bd - .008, sm, 0, .36, bz + bd/2, .006));                // 顶盖 / 温杯区
+      cg.add(box(.07, .028, .004, screenMat('#2f8f7a'), w*.24, .29, fy + .002));           // 控制屏
+      [-1, 1].forEach(s => cg.add(box(.026, .026, .026, sm, s*.09, .27, fy + .002)));      // 旋钮
+      cg.add(cyl(.04, .04, .055, sm, 0, .185, fy + .012, 24));                             // 冲煮头
+      cg.add(box(.055, .018, .1, sm, 0, .165, fy + .05));                                  // 手柄耳
+      cg.add(rod([0, .174, fy + .04], [0, .174, fy + .16], .011, mat('#1f1f1f', {roughness:.6}), .009));
+      cg.add(box(w*.66, .022, .112, sm, 0, 0, fy + .062));                                 // 接水盘
+      for (let k = -1; k <= 1; k++) cg.add(box(.006, .006, .1, mat('#8d939a', {roughness:.3, metalness:.7}), k*.07, .022, fy + .062));
+      cg.add(rod([w*.4, .25, fy - .02], [w*.46, .12, fy + .04], .008, sm));                // 蒸汽棒
+      [[-.1, '#f6f3ee'], [.06, '#e8ded0']].forEach(([dx, cc]) => cg.add(cyl(.032, .028, .07, mat(cc, {roughness:.5}), dx, .386, bz + bd*.4, 20)));
+      break;
+    }
     case 'winecab': {                                    // 展示酒柜：木框 + 双玻璃门 + 层板摆酒 + 顶部灯带
       const fm = woodM(darker(c, .88)), h = 1.9, t = .022, fz = d/2 - .012, top0 = h - .022;
       const gl = mat('#dae8ee', {transparent:true, opacity:.18, roughness:.03, metalness:.1, side:THREE.DoubleSide});
@@ -2253,7 +2293,6 @@ function buildFurniture(f){
       [-1, 1].forEach(s => g.add(box(.04, .84, d, stone, s*(w/2 - .02), 0, 0)));             // 瀑布式侧板
       g.add(lathe([[0, 0], [.06, 0], [.14, .06], [.15, .07]], mat('#6b543f', {roughness:.5, side:THREE.DoubleSide}), w*.22, .89, 0, 32));
       for (let k = 0; k < 4; k++) g.add(blob(.04, .04, .04, ['#d98c4a', '#9fbf5a', '#b5463a', '#e6c14f'][k], w*.22 + Math.cos(k*1.6)*.05, .935 + (k === 3 ? .04 : 0), Math.sin(k*1.6)*.05, 14));
-      vase(g, -w*.25, .89, -.05, .05, .22, '#e9e2d6', R);
       break;
     }
     case 'barstool': {
@@ -2379,6 +2418,9 @@ function buildFurniture(f){
       const tiers = f.tiers ?? 5, pitch = .12, y0 = f.y0 ?? 1.05, t = .018, h = tiers*pitch + t, wm = woodM(c), cols = ['#f4f1ea', '#c9695a', '#6f8f8a', '#e6c14f', '#3d4a5c', '#d9b9a0'];
       g.add(box(w, h, .01, wm, 0, y0, bz + .005));
       [-1, 1].forEach(s => g.add(box(t, h, d, wm, s*(w/2 - t/2), y0, 0)));
+      // 没有墙面可挂时（f.postFrom = 台面标高），两根立柱从台面托到柜底
+      if (f.postFrom != null && y0 > f.postFrom + .08)
+        [-1, 1].forEach(s => g.add(box(.032, y0 - f.postFrom, .06, wm, s*(w/2 - t - .016), f.postFrom, bz + .03)));
       for (let row = 0; row <= tiers; row++){
         const yy = row*pitch;
         g.add(box(w - 2*t, t, d, wm, 0, y0 + yy, 0));
@@ -2453,6 +2495,31 @@ function wallBox([x0, y0, x1, y1], yb, yt, m){
 const edgeMat = new THREE.LineBasicMaterial({color:0x6f675b}), skirtMat = new THREE.MeshStandardMaterial({color:'#8b7f6e', roughness:.6});
 function shapeOf(poly, flip){ const s = new THREE.Shape(); poly.forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](wx(x), flip ? wz(y) : -wz(y))); return s; }
 
+/* 阳台封窗：下部落地固定玻璃（到 rail 高度，即护栏档），上部内开扇——不是推拉窗
+ * panels：上部整面做成几樘（1 = 整面一樘，不分格）；in：室内方向（水平窗为 z 向，[0,-1] 表示室内在 -z 侧） */
+function balconyGlazing(L, cx, cz, gTop, rail, inZ, panels){
+  const n = Math.max(1, panels || Math.round(L/1.0)), pw = L/n, dz = inZ || -1;
+  // 下部固定玻璃（落地，通长）；box 的 y 参数是底面高度
+  const lowH = rail - .05, low = box(L - .05, lowH, .012, glassMat, cx, .02, cz); low.castShadow = false; archUp.add(low);
+  // 竖梃：从地面通到窗顶，分格与上部内开扇对齐
+  for (let k = 0; k <= n; k++) archUp.add(box(.06, gTop, .075, frameMat, cx - L/2 + k*pw, 0, cz));
+  // 护栏顶横梁（略粗，读作落地玻璃的顶部护栏档）+ 窗顶框
+  archUp.add(box(L, .06, .09, frameMat, cx, rail - .03, cz));
+  archUp.add(box(L, .05, .075, frameMat, cx, gTop - .05, cz));
+  // 上部内开扇：左边铰接，向室内旋开；有开有闭，才一眼看出是内开而不是推拉（整面一樘时按闭合画）
+  const bw = pw - .12, sh = gTop - .05 - (rail + .03);
+  for (let k = 0; k < n; k++){
+    const g = new THREE.Group(), open = n > 1 && (n >= 4 ? (k === 1 || k === n - 2) : k === 0);
+    g.position.set(cx - L/2 + k*pw + .06, rail + .03, cz);
+    g.add(box(.045, sh, .06, frameMat, .0225, 0, 0), box(.045, sh, .06, frameMat, bw - .0225, 0, 0),
+          box(bw, .045, .06, frameMat, bw/2, 0, 0), box(bw, .045, .06, frameMat, bw/2, sh - .045, 0));
+    const gl = box(bw - .09, sh - .09, .012, glassMat, bw/2, .045, 0); gl.castShadow = false; g.add(gl);
+    g.add(box(.018, .16, .028, frameMat, bw - .07, sh/2 - .08, dz*.05));   // 内开执手（在室内一侧）
+    if (open) g.rotation.y = -.34*dz;
+    archUp.add(g);
+  }
+}
+
 function buildArch(){
   clearGroup(archFloor); clearGroup(archUp); lampG.clear(); doors.length = 0; colliders = [];
   const top = opt.cut;
@@ -2482,11 +2549,12 @@ function buildArch(){
   [...DOORS.map(d => [d.rect, 2.1]), ...SLIDES.map(s => [s.rect, s.v ? 2.4 : 2.1]), ...OPENINGS.map(r => [r, 2.4])]
     .forEach(([r, h]) => { if (top > h) wallBox(r, h, top); });
   WINS.forEach((r, i) => {
-    const sill = r[4] ?? .9, head = 2.4;
+    const sill = r[4] ?? .9, head = 2.4, kind = r[5], ex = r[6] || {};
     wallBox(r, 0, Math.min(sill, top)); if (top > head) wallBox(r, head, top);
     colliders.push([wx(r[0]), wz(r[1]), wx(r[2]), wz(r[3])]);
     const gTop = Math.min(head, top); if (gTop <= sill) return;
     const [x0, y0, x1, y1] = r, hz = (x1-x0) >= (y1-y0), L = M(hz ? x1-x0 : y1-y0), gh = gTop - sill, cx = wx((x0+x1)/2), cz = wz((y0+y1)/2);
+    if (kind === 'casement' && hz){ balconyGlazing(L, cx, cz, gTop, Math.min(ex.rail ?? 1.1, gTop - .6), ex.in ? ex.in[1] : -1, ex.panels); return; }
     const pane = new THREE.Mesh(new THREE.BoxGeometry(hz ? L : .01, gh, hz ? .01 : L), glassMat); pane.position.set(cx, sill + gh/2, cz); archUp.add(pane);
     const n = Math.max(1, Math.round(L/.9));
     for (let k = 0; k <= n; k++){ const t = -L/2 + k*L/n, mu = new THREE.Mesh(new THREE.BoxGeometry(hz ? .04 : .06, gh, hz ? .06 : .04), frameMat);
