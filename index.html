@@ -445,7 +445,7 @@ const DOORS = [
   {name:'客卫门',rect:[4210,3780,5060,3880],h:[4210,3780],c:[1,0],o:[0,-1],len:850},
   {name:'书房门',rect:[3920,3967,4160,4917],h:[3920,4917],c:[0,-1],o:[-1,0],len:950},
   {name:'主卫门',rect:[670,4967,1440,5067],h:[1440,4967],c:[-1,0],o:[0,-1],len:770},
-  {name:'主卧门',rect:[3920,5067,4160,5987],h:[3920,5067],c:[0,1],o:[-1,0],len:920},
+  {name:'主卧门',rect:[3920,5067,4160,5987],h:[4160,5987],c:[0,-1],o:[1,0],len:920},
   {name:'次卧门',rect:[4870,6170,5730,6270],h:[5730,6270],c:[-1,0],o:[0,1],len:860},
 ];
 // 推拉门：已取消（厨房改为开放式，玄关与厨房之间只留 2.4 m 过梁的洞口）
@@ -554,7 +554,7 @@ function defaultFurniture(){ return [
   // 主卧：床头靠外墙；入口一侧为更衣区，L 形衣柜 = 外墙一段 + 背靠床区的一段（柜门朝更衣过道）
   F('bed','双人床',1000,7950,1800,2000,270,'#c9d6df'), F('nightstand','床头柜',200,6825,450,400,270), F('nightstand','床头柜',200,9075,450,400,270),
   F('wardrobe','衣柜',300,5535,930,600,270), F('wardrobe','衣柜',1000,6300,2000,600,180),
-  F('dresser','梳妆台',2635,6900,800,450,90),   // 贴主卧东墙、紧接衣帽间南端；台面朝西
+  F('dresser','梳妆台',3490,5292,800,450,0,'#cbb79c',{stool:false}),   // 进门小过厅北墙：800×450 贴墙，去掉梳妆凳以留出 653 通行净宽
   // 阳台靠外墙一端的家政柜：水管收纳柜（250 宽，靠客厅一侧）+ 洗烘叠放 + 挂衣区（下方放脏衣篮），顶部一排吊柜
   F('wardrobe','收纳柜',8960,9745,250,600,90,'#efe6d8',{h:1.83}),
   F('washtower','洗烘叠放',8960,10170,600,600,90), F('hangrail','挂衣区',8985,10795,650,550,90),
@@ -567,7 +567,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v12';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v13';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -648,7 +648,7 @@ const ln = (x1,y1,x2,y2,ex='') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${
 const pa = (d,f='none',ex='') => `<path d="${d}" fill="${f}" ${ST} ${ex}/>`;
 const DASH = 'stroke-dasharray="4 3"';
 
-function furnSVG(t,w,d,c){
+function furnSVG(t,w,d,c,ex){
   const x = -w/2, y = -d/2, m = Math.min(w,d);
   switch (t){
     case 'bed': {
@@ -681,7 +681,8 @@ function furnSVG(t,w,d,c){
       return s;
     }
     case 'cabinet': case 'shoecab': return rc(x,y,w,d,c) + ln(x,y+d,x+w,y);
-    case 'dresser': return rc(x,y,w,d,c,'rx="20"') + rc(x+w*.2,y,w*.6,55,'#dfe9ee') + ec(0,d/2+180,160,140,shade(c,.9));
+    case 'dresser': return rc(x,y,w,d,c,'rx="20"') + rc(x+w*.2,y,w*.6,55,'#dfe9ee')
+      + (ex && ex.stool === false ? '' : ec(0,d/2+180,160,140,shade(c,.9)));
     case 'desk': case 'standdesk': {
       let s = rc(x,y,w,d,c,'rx="20"') + rc(-w*.18,y+50,w*.36,45,'#555') + rc(-w*.14,y+d*.45,w*.28,d*.28,'#f4f4f4','rx="10"');
       // 升降桌：靠右前角画一条控制面板（显示屏 + 三个记忆键）
@@ -794,7 +795,7 @@ function renderFurn(){
     const fs = Math.max(80, Math.min(170, Math.min(f.w,f.d)*.2));
     const label = Math.min(f.w,f.d) >= 380 && !NOLABEL.includes(f.type)
       ? `<text transform="rotate(${-f.rot})" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#4a443c" opacity=".8" pointer-events="none">${esc(nm(f.name))}</text>` : '';
-    return `<g class="furn" data-fid="${f.id}" transform="translate(${f.cx} ${f.cy}) rotate(${f.rot})">${furnSVG(f.type,f.w,f.d,f.color)}${label}</g>`;
+    return `<g class="furn" data-fid="${f.id}" transform="translate(${f.cx} ${f.cy}) rotate(${f.rot})">${furnSVG(f.type,f.w,f.d,f.color,f.ex)}${label}</g>`;
   }).join('');
 }
 
@@ -1944,9 +1945,11 @@ function buildFurniture(f){
       g.add(mr, mg, box(.08, .03, .06, woodM(darker(c, .7)), 0, .75, bz + .04));
       [['#e7c9b5', .03, .09], ['#b9d0d8', .025, .12], ['#f0e3cf', .02, .07]].forEach(([cc, rr, hh], i) => g.add(cyl(rr, rr, hh, mat(cc, {roughness:.15, transparent:true, opacity:.8}), w*.25 + i*.06, .75, .02)));
       g.add(rbox(.16, .06, .1, woodM('#6b543f'), -w*.28, .75, .03, .01));
-      const sz = d/2 + .25;
-      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a, b]) => g.add(rod([a*.13, 0, sz + b*.13], [a*.12, .4, sz + b*.12], .01, wm, .014)));
-      g.add(rbox(.34, .08, .34, fabric('#e8ddd0'), 0, .4, sz, .035));
+      if (!(f.ex && f.ex.stool === false)){               // 窄位版本不放梳妆凳（f.ex.stool = false）
+        const sz = d/2 + .25;
+        [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a, b]) => g.add(rod([a*.13, 0, sz + b*.13], [a*.12, .4, sz + b*.12], .01, wm, .014)));
+        g.add(rbox(.34, .08, .34, fabric('#e8ddd0'), 0, .4, sz, .035));
+      }
       break;
     }
     case 'desk': {
