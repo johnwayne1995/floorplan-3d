@@ -554,7 +554,7 @@ function defaultFurniture(){ return [
   // 主卧：床头靠外墙；入口一侧为更衣区，L 形衣柜 = 外墙一段 + 背靠床区的一段（柜门朝更衣过道）
   F('bed','双人床',1000,7950,1800,2000,270,'#c9d6df'), F('nightstand','床头柜',200,6825,450,400,270), F('nightstand','床头柜',200,9075,450,400,270),
   F('wardrobe','衣柜',300,5535,930,600,270), F('wardrobe','衣柜',1000,6300,2000,600,180),
-  F('dresser','梳妆台',3490,5292,800,450,0,'#cbb79c',{stool:false}),   // 进门小过厅北墙：800×450 贴墙，去掉梳妆凳以留出 653 通行净宽
+  F('dresser','梳妆台',2635,7000,800,450,90,'#cbb79c'),   // 贴主卧东墙(x=2860 内面)、衣柜 L 南侧；台面朝西，配梳妆凳
   // 阳台靠外墙一端的家政柜：水管收纳柜（250 宽，靠客厅一侧）+ 洗烘叠放 + 挂衣区（下方放脏衣篮），顶部一排吊柜
   F('wardrobe','收纳柜',8960,9745,250,600,90,'#efe6d8',{h:1.83}),
   F('washtower','洗烘叠放',8960,10170,600,600,90), F('hangrail','挂衣区',8985,10795,650,550,90),
@@ -567,7 +567,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v13';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v14';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
