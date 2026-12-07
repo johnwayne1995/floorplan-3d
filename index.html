@@ -375,6 +375,7 @@ const NAMES_EN = {
   '55 寸电视':'55" TV', '对开门冰箱':'French-door Fridge', '柜机空调':'Floor AC', '挂机空调':'Wall AC', '洗碗机':'Dishwasher',
   '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '长书桌':'Long Desk', '办公椅':'Office Chair',
   '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
+  '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet',
 };
 const nm = s => LANG === 'en' ? (NAMES_EN[s] ?? s) : LANG === 'zht' ? s2t(s) : s;
 // 静态文案：元素上写 data-en / data-en-title，中文原文首次切换时存进 dataset
@@ -394,7 +395,7 @@ function applyStaticLang(){
  *  下：2860/230/2137/233/3800 = 9260
  *  左：1267/3700/100/4250/300/293/240 = 10150
  *  右：1640/1780/1248/4649/300/1510 = 11127
- *  已按装修方案改动：阳台移门拆除；书房 / 次卧 / 主卧飘窗台拆除
+ *  已按装修方案改动：阳台移门拆除；厨房移门取消（开放式厨房）；书房 / 次卧 / 主卧飘窗台拆除
  * ============================================================ */
 // 墙体：[x0,y0,x1,y1,类型]  b=承重(黑) e=外墙 n=可拆非承重 low=矮墙
 const WALLS = [
@@ -432,7 +433,7 @@ const WINS = [
   [5460,11127,9260,11327],   // 阳台
   [3090,9910,5227,10150,.45],[310,9910,2360,10150,.45],   // 次卧 / 主卧（飘窗台已拆，地面延伸到窗下）
 ];
-// 墙上不装门的洞口（阳台原移门洞、原飘窗洞），3D 里洞口上方保留过梁
+// 墙上不装门的洞口（阳台原移门洞、原飘窗洞）；厨房移门位置按原图为完全敞开，连过梁也没有
 const OPENINGS = [[6060,9317,8660,9617],[3090,9317,5227,9617],[310,9317,2360,9617]];
 // 平开门：洞口、铰点、关闭方向、开启方向、门宽
 const DOORS = [
@@ -443,14 +444,13 @@ const DOORS = [
   {name:'主卧门',rect:[2860,5147,3090,6067],h:[2860,5147],c:[0,1],o:[-1,0],len:920},
   {name:'次卧门',rect:[4870,6170,5730,6270],h:[5730,6270],c:[-1,0],o:[0,1],len:860},
 ];
-// 推拉门
-const SLIDES = [
-  {rect:[7410,0,7610,3730],v:true},   // 厨房靠玄关一侧的玻璃推拉门
-];
+// 推拉门：已取消（厨房改为开放式，玄关与厨房之间只留 2.4 m 过梁的洞口）
+const SLIDES = [];
 const R = (x0,y0,x1,y1) => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 const ROOMS = [
   {id:'foyer', name:'玄关', poly:[[9260,1640],[8860,1640],[8860,3420],[9660,3420],[9660,3850],[7610,3850],[7610,0],[9260,0]], mat:'tile800', at:[8235,2500]},
-  {id:'kitchen', name:'厨房', poly:[[7410,3850],[6560,3850],[6560,3010],[5960,3010],[5960,0],[7410,0]], mat:'tile600', at:[6985,2300]},
+  // 厨房移门取消后，原门洞的 200 墙厚并入厨房，地面与顶面连续到玄关边界 x=7610
+  {id:'kitchen', name:'厨房', poly:[[7410,3850],[6560,3850],[6560,3010],[5960,3010],[5960,0],[7610,0],[7610,3730],[7410,3730]], mat:'tile600', at:[6985,2300]},
   {id:'gbath', name:'客卫浴', poly:[[5760,3780],[4160,3780],[4160,1267],[5760,1267]], mat:'antislip', at:[4710,2700]},
   {id:'study', name:'书房', poly:[[3920,4967],[1620,4967],[1620,1267],[3920,1267]], mat:'wood', at:[2595,1650]},
   {id:'mbath', name:'主卫浴', poly:[[1500,4967],[0,4967],[0,1868],[400,1868],[400,1267],[1500,1267]], mat:'antislip', at:[910,2700]},
@@ -490,6 +490,7 @@ const LIB = [
     ['chair','餐椅',450,480,'#cfc6b8'],['island','岛台',1800,900,'#e9e5de'],['barstool','吧椅',420,420,'#6b5d4c'],
     ['counter','橱柜台面',1600,600,'#e9e5de'],['stove','燃气灶',750,450,'#dcdcdc'],['ksink','水槽',800,450,'#e1e6ea'],
     ['fridge','冰箱',700,700,'#dfe4e8'],['cabinet','餐边柜',1600,400,'#efe6d8'],
+    ['winecab','展示酒柜',900,400,'#7d5f45'],
     ['wallcab','吊柜',1200,350,'#efe6d8'],['mugshelf','马克杯壁柜',600,280,'#e2cfb4']]},
   {cat:'卫浴', items:[
     ['toilet','马桶',400,700,'#ffffff'],['vanity','浴室柜',800,500,'#eef1f3'],['vanity','双盆浴室柜',1200,500,'#eef1f3'],
@@ -501,7 +502,7 @@ const LIB = [
     ['aircon','柜机空调',500,380,'#f6f7f8'],['acwall','挂机空调',900,250,'#f6f7f8'],['dishwasher','洗碗机',600,600,'#c9ced3'],
     ['ovencol','蒸烤箱高柜',600,600,'#efe6d8'],['dryer','烘干机',600,600,'#e6ebee'],['purifier','空气净化器',400,300,'#f4f4f2']]},
   {cat:'书房 · 休闲', items:[
-    ['desk','长书桌',1600,700,'#d8c2a2'],['officechair','办公椅',620,620,'#4a4f55'],['bookshelf','大书架',1600,350,'#e2cfb4'],
+    ['desk','长书桌',1600,700,'#d8c2a2'],['standdesk','升降桌 1.4m',1400,700,'#cbb79a'],['officechair','办公椅',620,620,'#4a4f55'],['bookshelf','大书架',1600,350,'#e2cfb4'],
     ['piano','立式钢琴',1500,600,'#1f1d1b'],['treadmill','跑步机',800,1800,'#3a3a3c'],['armchair','阅读椅',750,800,'#c9a98a']]},
 ];
 const typeColor = t => { for (const c of LIB) for (const i of c.items) if (i[0]===t) return i[4]; return '#eee'; };
@@ -521,15 +522,18 @@ function defaultFurniture(){ return [
   F('stove','燃气灶',6260,1750,750,450,270), F('ksink','水槽',6985,300,800,450),
   // 客卫
   F('shower','淋浴房',4610,1717,900,900), F('toilet','马桶',5410,2500,400,700,90), F('vanity','浴室柜',5410,3530,700,500,180),
-  // 书房：平时是开放式衣帽间（L 形开放衣柜靠主卫隔墙 + 南墙），来客时睡靠承重墙的沙发床
-  F('opencloset','开放式衣柜',1920,2837,3060,600,270), F('opencloset','开放式衣柜',2285,4667,1330,600,180),
-  F('sofa','沙发床',3445,2900,2000,950,90,'#c3cbd6'),
+  // 书房：靠窗的 1.4 m 升降桌沿西墙横放（窗光在左手侧，国标照度最舒服），东墙单人沙发阅读位，南墙留一组开放衣柜储物
+  F('standdesk','升降桌 1.4m',1970,1967,1400,700,90,'#cbb79a'),
+  F('officechair','办公椅',2660,1967,620,620,90),
+  F('armchair','单人沙发',3495,2950,850,850,90,'#c9a98a'),
+  F('opencloset','开放式衣柜',2285,4667,1330,600,180),
   // 主卫
   F('shower','淋浴房',1050,1717,900,900), F('toilet','马桶',350,3300,400,700,270), F('vanity','浴室柜',250,4200,900,500,270),
-  // 餐厅：餐边柜贴客卫南墙，餐桌让出过道
+  // 餐厅：餐边柜贴客卫南墙，餐桌让出过道；冰箱南面靠东墙放一组展示酒柜（背板贴 x=9260 内墙面）
   F('cabinet','餐边柜',5685,4055,1150,350), F('table','餐桌',7060,4900,1400,800),
-  F('chair','餐椅',7535,4300,450,480), F('chair','餐椅',7060,4300,450,480), F('chair','餐椅',6585,4300,450,480),
-  F('chair','餐椅',7535,5500,450,480,180), F('chair','餐椅',7060,5500,450,480,180), F('chair','餐椅',6585,5500,450,480,180),
+  F('winecab','展示酒柜',9060,5150,900,400,90,'#7d5f45'),
+  F('chair','餐椅',7535,4300,450,480), F('chair','餐椅',6585,4300,450,480),
+  F('chair','餐椅',7535,5500,450,480,180), F('chair','餐椅',6585,5500,450,480,180),
   // 客厅：转角沙发靠次卧隔墙，电视柜靠外墙
   F('rug','地毯',7750,7700,2400,1700,270), F('cornersofa','转角沙发',6810,7800,2700,1500,270), F('coffeetable','茶几',7700,7600,1200,600,270),
   F('tvstand','电视柜',9060,7800,2200,400,90),
@@ -551,7 +555,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v5';   // 换了户型，换一个存储键，避免读到旧户型的家具
+const STORE = 'huxing-design-myhome-v7';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -666,7 +670,18 @@ function furnSVG(t,w,d,c){
     }
     case 'cabinet': case 'shoecab': return rc(x,y,w,d,c) + ln(x,y+d,x+w,y);
     case 'dresser': return rc(x,y,w,d,c,'rx="20"') + rc(x+w*.2,y,w*.6,55,'#dfe9ee') + ec(0,d/2+180,160,140,shade(c,.9));
-    case 'desk': return rc(x,y,w,d,c,'rx="20"') + rc(-w*.18,y+50,w*.36,45,'#555') + rc(-w*.14,y+d*.45,w*.28,d*.28,'#f4f4f4','rx="10"');
+    case 'desk': case 'standdesk': {
+      let s = rc(x,y,w,d,c,'rx="20"') + rc(-w*.18,y+50,w*.36,45,'#555') + rc(-w*.14,y+d*.45,w*.28,d*.28,'#f4f4f4','rx="10"');
+      // 升降桌：靠右前角画一条控制面板（显示屏 + 三个记忆键）
+      if (t === 'standdesk') s += rc(x+w-620,y+d-190,300,110,'#33312e','rx="30"') + rc(x+w-580,y+d-160,70,45,'#6fbcd6','rx="8"') + [0,1,2].map(i => `<circle cx="${x+w-450+i*60}" cy="${y+d-138}" r="16" fill="#cfcabf" ${ST}/>`).join('');
+      return s;
+    }
+    case 'winecab': {
+      let s = rc(x,y,w,d,c) + ln(x,y+d-45,x+w,y+d-45) + rc(x+30,y+40,w-60,d*.42,'none',`rx="14" ${DASH} opacity=".55"`);
+      const n = Math.max(3, Math.round(w/220)), r = Math.min(52, d*.2);
+      for (let i = 0; i < n; i++) s += `<circle cx="${x + 70 + (w-140)*(i+.5)/n}" cy="${y+d*.62}" r="${r}" fill="${['#6b2f3a','#3f5a42','#2f3f5e'][i%3]}" ${ST}/>`;
+      return s + ln(x+w*.5,y+40,x+w*.5,y+d-45,'opacity=".5"');
+    }
     case 'chair': return rc(x+25,y+d*.16,w-50,d*.84-10,c,'rx="60"') + rc(x,y,w,d*.2,shade(c,.78),'rx="40"');
     case 'bookshelf': { let s = rc(x,y,w,d,c); for (let bx = x+400; bx < x+w-50; bx += 400) s += ln(bx,y,bx,y+d); return s; }
     case 'baycushion': return rc(x,y,w,d,c,'rx="60"') + rc(x+60,y+80,w-120,Math.min(300,d*.2),'#fff','rx="60"') + rc(x+60,y+d-80-Math.min(300,d*.2),w-120,Math.min(300,d*.2),'#fff','rx="60"');
@@ -1929,6 +1944,31 @@ function buildFurniture(f){
       g.add(cyl(.04, .038, .09, ceramic({roughness:.3}), w/2 - .15, my, .05, 20), rbox(.2, .015, .28, '#3b5566', -w/2 + .3, my, .1, .004));
       break;
     }
+    case 'standdesk': {                                  // 升降桌：双电机套管腿 + 底部横脚 + 桌沿控制面板
+      const tm = woodM(c), bm = blackMetal(), sm = metal(), top = .74, my = .768;
+      [-1, 1].forEach(s => {
+        const x = s*(w/2 - .08);
+        g.add(rbox(.07, .08, d - .14, bm, x, 0, 0, .01));                 // 底部横脚
+        g.add(box(.075, top*.52, .075, sm, x, .08, 0));                   // 外管
+        g.add(box(.05, top*.5, .05, chrome(), x, .08 + top*.3, 0));       // 内管
+        g.add(box(.075, .09, .11, bm, x, top - .11, bz + .1));            // 电机盒
+        g.add(box(.05, .045, d - .26, bm, x, top - .14, 0));              // 侧横梁
+      });
+      g.add(box(w - .22, .05, .05, bm, 0, top - .14, bz + .07));          // 后横梁
+      g.add(rbox(w, .028, d, tm, 0, top, 0, .008));                       // 桌面
+      g.add(box(w - .16, .022, .07, bm, 0, top - .085, d/2 - .12));       // 前挡 + 走线槽
+      const px = w/2 - .34, pz = d/2 - .05;                               // 桌沿控制面板
+      g.add(rbox(.26, .055, .014, mat('#2c2f33', {roughness:.35}), px, top - .075, pz, .006));
+      g.add(box(.06, .022, .004, screenMat('#2f7f9a'), px - .07, top - .058, pz + .009));
+      for (let k = 0; k < 3; k++) g.add(blob(.009, .005, .005, hwMat(), px + .005 + k*.028, top - .045, pz + .009, 10));
+      g.add(blob(.009, .005, .005, hwMat(), px + .105, top - .045, pz + .009, 10));
+      const mz = bz + .16;                                                // 桌面陈设
+      g.add(rbox(.24, .014, .18, bm, 0, my, mz, .004), rod([0, my, mz - .03], [0, my + .22, mz - .04], .012, bm));
+      g.add(rbox(.64, .4, .022, '#1d1d1f', 0, my + .13, mz - .05, .006), box(.62, .36, .002, screenMat('#27405c'), 0, my + .16, mz - .039));
+      g.add(rbox(.42, .015, .13, '#e8e8ea', 0, my, .1, .004), rbox(.4, .004, .11, '#d2d2d6', 0, my + .014, .1, .002));
+      g.add(cyl(.04, .04, .1, ceramic({roughness:.3}), -w/2 + .22, my, .12, 20));
+      break;
+    }
     case 'chair': {
       const lw = woodM('#6b543f'), fab = fabric(c), sy = .44;
       [[-1, 1], [1, 1]].forEach(([s]) => g.add(rod([s*(w/2 - .04), 0, d/2 - .05], [s*(w/2 - .05), sy, d/2 - .07], .012, lw, .018)));
@@ -2072,6 +2112,41 @@ function buildFurniture(f){
         g.add(rbox(w - .006, 1.06, .04, fm, 0, .72, fz + .023, .012), rbox(w - .006, .64, .04, fm, 0, .07, fz + .023, .012));
         pull(g, .5, true, -w/2 + .06, 1.05, fz + .043); pull(g, w*.5, false, 0, .64, fz + .043);
         g.add(box(.08, .1, .003, screenMat('#2a6f8f'), w*.22, 1.4, fz + .044));
+      }
+      break;
+    }
+    case 'winecab': {                                    // 展示酒柜：木框 + 双玻璃门 + 层板摆酒 + 顶部灯带
+      const fm = woodM(darker(c, .88)), h = 1.9, t = .022, fz = d/2 - .012, top0 = h - .022;
+      const gl = mat('#dae8ee', {transparent:true, opacity:.18, roughness:.03, metalness:.1, side:THREE.DoubleSide});
+      const comps = w > .78 ? 2 : 1, ns = 4, sh0 = (top0 - .14)/ns;
+      g.add(rbox(w, .09, d - .02, '#2e2a26', 0, 0, -.01, .012));                        // 踢脚底座
+      g.add(box(t, h - .09, d - .02, fm, -w/2 + t/2, .09, -.01), box(t, h - .09, d - .02, fm, w/2 - t/2, .09, -.01));
+      g.add(box(w - 2*t, t, d - .02, fm, 0, top0, -.01), box(w - 2*t, .026, d - .02, fm, 0, .09, -.01));
+      g.add(box(w - 2*t, h - .14, .012, mat(darker(c, .72)), 0, .1, bz + .006));        // 背板
+      for (let k = 1; k < ns; k++) g.add(box(w - 2*t - .008, .016, d - .04, fm, 0, .116 + sh0*k, 0));
+      if (comps > 1) g.add(box(.016, top0 - .12, d - .04, fm, 0, .116, 0));             // 中竖分隔
+      const gw = (w - 2*t)/comps;
+      for (let k = 0; k < comps; k++){                                                  // 玻璃门 + 细边框 + 竖拉手
+        const cx2 = -w/2 + t + gw*(k + .5), gw2 = gw - .008;
+        g.add(box(gw2, top0 - .13, .005, gl, cx2, .12, fz - .004));
+        g.add(box(gw2, .013, .012, hwMat(), cx2, top0 - .143, fz - .002), box(gw2, .013, .012, hwMat(), cx2, .122, fz - .002));
+        g.add(box(.008, top0 - .27, .012, hwMat(), cx2 - gw2/2 + .01, .14, fz - .002), box(.008, top0 - .27, .012, hwMat(), cx2 + gw2/2 - .01, .14, fz - .002));
+        g.add(box(.013, .3, .013, hwMat(), cx2 + (k ? -1 : 1)*(gw2/2 - .055), top0*.52, fz + .008));
+      }
+      g.add(box(w - .05, .008, .012, glowMat('#fff4dc', '#ffe6b8', .9), 0, top0 - .03, bz + .05));   // 顶部灯带
+      const wineCols = ['#5d2331', '#3c5740', '#2e3d5b', '#6a4728', '#8a8544', '#7a2f3f'];
+      const bottle = [[0, 0], [.037, 0], [.039, .014], [.039, .2], [.031, .238], [.013, .29], [.013, .3]];
+      for (let k = 0; k < ns; k++){
+        const yb = .132 + sh0*k;
+        for (let q = 0; q < comps; q++){
+          const c0 = -w/2 + t + gw*(q + .5), n = Math.max(2, Math.floor((gw - .1)/.09));
+          for (let i = 0; i < n; i++){
+            if (k === ns - 1 && i % 2) continue;
+            const bx2 = c0 - (n - 1)*.045 + i*.09, bzz = -d*.07 + R()*.13;
+            g.add(lathe(bottle, mat(wineCols[Math.floor(R()*6)], {roughness:.2, metalness:.05}), bx2, yb, bzz, 16));
+            g.add(cyl(.009, .009, .026, mat('#b0863f', {metalness:.6, roughness:.35}), bx2, yb + .3, bzz, 12));
+          }
+        }
       }
       break;
     }
@@ -2300,8 +2375,8 @@ function buildFurniture(f){
       fronts(g, -w/2 + .003, y0 + .003, w - .006, h - .006, d/2 - .02, n, 1, cm, 'edge');
       break;
     }
-    case 'mugshelf': {                                    // 开放式壁柜：f.tiers 层（默认 5 层）搁板摆马克杯，f.y0 = 柜底离地高度
-      const tiers = f.tiers ?? 5, pitch = .22, y0 = f.y0 ?? 1.05, t = .018, h = tiers*pitch + t, wm = woodM(c), cols = ['#f4f1ea', '#c9695a', '#6f8f8a', '#e6c14f', '#3d4a5c', '#d9b9a0'];
+    case 'mugshelf': {                                    // 开放式壁柜：f.tiers 层（默认 5 层，层高 12 cm），f.y0 = 柜底离地高度
+      const tiers = f.tiers ?? 5, pitch = .12, y0 = f.y0 ?? 1.05, t = .018, h = tiers*pitch + t, wm = woodM(c), cols = ['#f4f1ea', '#c9695a', '#6f8f8a', '#e6c14f', '#3d4a5c', '#d9b9a0'];
       g.add(box(w, h, .01, wm, 0, y0, bz + .005));
       [-1, 1].forEach(s => g.add(box(t, h, d, wm, s*(w/2 - t/2), y0, 0)));
       for (let row = 0; row <= tiers; row++){
