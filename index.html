@@ -363,7 +363,7 @@ const NAMES_EN = {
   '橡木地板':'Oak Flooring', '胡桃木地板':'Walnut Flooring', '800 地砖':'800 Tile', '600 地砖':'600 Tile', '大理石':'Marble',
   '300 防滑砖':'300 Anti-slip Tile', '水磨石':'Terrazzo', '满铺地毯':'Wall-to-wall Carpet',
   '卧室':'Bedroom', '餐厨':'Dining & Kitchen', '卫浴':'Bathroom', '家电':'Appliances', '书房 · 休闲':'Study & Leisure',
-  '双人床 1.8m':'Double Bed 1.8m', '双人床 1.5m':'Double Bed 1.5m', '双人床':'Double Bed', '单人床':'Single Bed', '婴儿床':'Crib',
+  '双人床 1.8m':'Double Bed 1.8m', '双人床 1.5m':'Double Bed 1.5m', '单人床 1.3m':'Single Bed 1.3m', '双人床':'Double Bed', '单人床':'Single Bed', '婴儿床':'Crib',
   '床头柜':'Nightstand', '衣柜':'Wardrobe', '小衣柜':'Small Wardrobe', '梳妆台':'Dresser', '书桌':'Desk', '椅子':'Chair',
   '书架':'Bookshelf', '飘窗垫':'Bay Cushion', '三人沙发':'3-Seat Sofa', '双人沙发':'Loveseat', '转角沙发':'Corner Sofa',
   '单人沙发':'Armchair', '懒人沙发':'Beanbag', '茶几':'Coffee Table', '边几':'Side Table', '电视柜':'TV Stand', '地毯':'Rug',
@@ -374,7 +374,7 @@ const NAMES_EN = {
   '洗衣机':'Washer', '洗衣池':'Laundry Sink', '电热水器':'Water Heater', '储物柜':'Storage Cabinet', '65 寸电视':'65" TV',
   '55 寸电视':'55" TV', '对开门冰箱':'French-door Fridge', '柜机空调':'Floor AC', '挂机空调':'Wall AC', '洗碗机':'Dishwasher',
   '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '咖啡机':'Espresso Machine', '长书桌':'Long Desk', '办公椅':'Office Chair',
-  '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
+  '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '电钢琴':'Digital Piano', '琴凳':'Piano Bench', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
   '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet',
 };
 const nm = s => LANG === 'en' ? (NAMES_EN[s] ?? s) : LANG === 'zht' ? s2t(s) : s;
@@ -482,7 +482,7 @@ const MATS = {
 // 家具库：[类型, 名称, 宽, 深, 颜色]
 const LIB = [
   {cat:'卧室', items:[
-    ['bed','双人床 1.8m',1800,2000,'#c9d6df'],['bed','双人床 1.5m',1500,2000,'#d8c7dc'],['bed','单人床',1200,2000,'#e8d5b5'],
+    ['bed','双人床 1.8m',1800,2000,'#c9d6df'],['bed','双人床 1.5m',1500,2000,'#d8c7dc'],['bed','单人床',1200,2000,'#e8d5b5'],['bed','单人床 1.3m',1300,2000,'#e8d5b5'],
     ['crib','婴儿床',1250,700,'#efe3d0'],['nightstand','床头柜',450,400,'#e8dccb'],['wardrobe','衣柜',2000,600,'#efe6d8'],
     ['wardrobe','小衣柜',1200,550,'#efe6d8'],['dresser','梳妆台',1000,450,'#efe6d8'],['desk','书桌',1200,600,'#e2cfb4'],
     ['chair','椅子',450,480,'#cfc6b8'],['bookshelf','书架',800,300,'#e2cfb4'],['baycushion','飘窗垫',520,1800,'#e7dccd'],
@@ -512,7 +512,8 @@ const LIB = [
     ['ovencol','蒸烤箱高柜',600,600,'#efe6d8'],['dryer','烘干机',600,600,'#e6ebee'],['purifier','空气净化器',400,300,'#f4f4f2']]},
   {cat:'书房 · 休闲', items:[
     ['desk','长书桌',1600,700,'#d8c2a2'],['standdesk','升降桌 1.4m',1400,700,'#cbb79a'],['officechair','办公椅',620,620,'#4a4f55'],['bookshelf','大书架',1600,350,'#e2cfb4'],
-    ['piano','立式钢琴',1500,600,'#1f1d1b'],['treadmill','跑步机',800,1800,'#3a3a3c'],['armchair','阅读椅',750,800,'#c9a98a']]},
+    ['piano','立式钢琴',1500,600,'#1f1d1b'],['dpiano','电钢琴',1400,350,'#2f3237'],['pianostool','琴凳',350,350,'#3a3a3c'],
+    ['treadmill','跑步机',800,1800,'#3a3a3c'],['armchair','阅读椅',750,800,'#c9a98a']]},
 ];
 const typeColor = t => { for (const c of LIB) for (const i of c.items) if (i[0]===t) return i[4]; return '#eee'; };
 
@@ -549,7 +550,8 @@ function defaultFurniture(){ return [
   F('rug','地毯',7750,7700,2400,1700,270), F('cornersofa','转角沙发',6810,7800,2700,1500,270), F('coffeetable','茶几',7700,7600,1200,600,270),
   F('tvstand','电视柜',9060,7800,2200,400,90),
   // 次卧
-  F('bed','双人床',4090,8250,1500,2000,270,'#d8c7dc'), F('nightstand','床头柜',3290,7275,450,400,270), F('nightstand','床头柜',3290,9225,450,400,270),
+  F('bed','单人床 1.3m',4090,7600,1300,2000,270,'#e8d5b5'), F('nightstand','床头柜',3290,8525,450,400,270),
+  F('dpiano','电钢琴',5685,8617,1400,350,90,'#2f3237'), F('pianostool','琴凳',5315,8617,350,350,90,'#3a3a3c'),
   F('wardrobe','衣柜',3940,6570,1700,600),
   // 主卧：床头靠外墙；入口一侧为更衣区，L 形衣柜 = 外墙一段 + 背靠床区的一段（柜门朝更衣过道）
   F('bed','双人床',1000,7950,1800,2000,270,'#c9d6df'), F('nightstand','床头柜',200,6825,450,400,270), F('nightstand','床头柜',200,9075,450,400,270),
@@ -567,7 +569,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v14';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v15';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -773,6 +775,17 @@ function furnSVG(t,w,d,c,ex){
       for (let i = 1; i < 26; i++) s += ln(kx+kw*i/26,y+d*.55,kx+kw*i/26,y+d*.55+kd,'opacity=".5"');
       return s;
     }
+    case 'dpiano': {                                    // 电钢琴：便携琴体 + 键盘条 + 谱架
+      const bd = d*.62, kd = d*.3;
+      let s = rc(x, y, w, bd, c, 'rx="8"');
+      s += rc(x + w*.2, y + 12, w*.6, 20, shade(c, 1.55), 'rx="4"');
+      s += rc(x + 26, y + bd - 8, w - 52, kd, '#faf8f3');
+      for (let i = 1; i < 44; i++) s += ln(x + 26 + (w - 52)*i/44, y + bd - 8, x + 26 + (w - 52)*i/44, y + bd - 8 + kd, 'opacity=".4"');
+      for (let i = 0; i < 36; i++) if ('ACDFG'.includes('ABCDEFG'[i % 7]))
+        s += rc(x + 26 + (w - 52)*(i + .5)/36 - 8, y + bd - 8, 16, kd*.62, '#26282c', 'rx="2"');
+      return s;
+    }
+    case 'pianostool': return rc(x,y,w,d,c,'rx="18"') + rc(x+18,y+18,w-36,d-36,shade(c,1.18),'rx="14"');
     case 'treadmill': return rc(x,y,w,d,c,'rx="50"') + rc(x+90,y+320,w-180,d-400,'#1c1c1e','rx="25"') + rc(x,y,w,230,shade(c,1.4),'rx="40"');
     default: return rc(x,y,w,d,c);
   }
@@ -2394,6 +2407,31 @@ function buildFurniture(f){
       [-.06, 0, .06].forEach(x => g.add(box(.025, .012, .07, mat('#c9a35a', {metalness:.9, roughness:.3}), x, .05, kz + .03)));
       const mt = cyl(.0, .05, .2, woodM('#5a3e2b'), w*.3, h + .03, bz + bd/2, 4); mt.rotation.y = Math.PI/4; g.add(mt);
       g.add(rot(box(.14, .18, .015, woodM('#c9a27a'), -w*.3, h + .03, bz + .06), -.15), rot(box(.11, .14, .002, '#9fb3c2', -w*.3, h + .05, bz + .07), -.15));
+      break;
+    }
+    case 'dpiano': {                                    // 电钢琴：Z 型架 + 琴体 + 52 白键/黑键 + 谱架 + 延音踏板
+      const pk = mat(c, {roughness:.3, metalness:.2}), fm = mat('#2a2a2c', {roughness:.42, metalness:.45});
+      const bd = d*.62, kz = bz + bd, top = .60, kb = .14, kd = .125, kw = (w - .05)/52, iv = mat('#faf8f3', {roughness:.3}), eb = mat('#161718', {roughness:.35});
+      [-1, 1].forEach(s => {
+        const xx = s*(w/2 - .08), jz = bz + bd*.42;
+        g.add(rod([xx, 0, bz + .05], [xx, top, jz], .019, fm), rod([xx, 0, bz + bd - .05], [xx, top, jz], .019, fm));
+      });
+      g.add(box(w - .22, .045, .05, fm, 0, .30, bz + bd*.42));
+      g.add(rbox(w, kb, bd, pk, 0, top - kb, bz + bd/2, .012));
+      g.add(box(w - .04, .024, kd, iv, 0, top - .006, kz - kd - .014));
+      for (let i = 0; i < 52; i++){
+        const bx = -w/2 + .02 + kw*(i + .5);
+        if (i < 51 && 'ACDFG'.includes('ABCDEFG'[i % 7])) g.add(box(kw*.56, .017, kd*.6, eb, bx + kw/2, top + .018, kz - kd*.62 - .014));
+        if (i % 7 === 0) g.add(box(.0016, .025, kd, fm, bx, top - .006, kz - kd - .014));
+      }
+      g.add(rot(box(w*.6, .1, .01, pk, 0, top + .2, bz + .04), -.26));
+      g.add(box(.055, .014, .09, mat('#b9bec4', {metalness:.75, roughness:.28}), 0, .012, kz + .08));
+      break;
+    }
+    case 'pianostool': {                                // 琴凳：软垫座面 + 四条锥形腿
+      const pm = mat(c, {roughness:.5}), fm = mat('#2a2a2c', {roughness:.4, metalness:.4});
+      g.add(rbox(w, .07, d, pm, 0, .43, bz + d/2, .018));
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b]) => g.add(rod([a*(w/2 - .04), 0, bz + (b > 0 ? d - .04 : .04)], [a*(w/2 - .05), .43, bz + (b > 0 ? d - .05 : .05)], .011, fm)));
       break;
     }
     case 'treadmill': {
