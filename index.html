@@ -375,7 +375,7 @@ const NAMES_EN = {
   '55 寸电视':'55" TV', '对开门冰箱':'French-door Fridge', '柜机空调':'Floor AC', '挂机空调':'Wall AC', '洗碗机':'Dishwasher',
   '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '咖啡机':'Espresso Machine', '长书桌':'Long Desk', '办公椅':'Office Chair',
   '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '电钢琴':'Digital Piano', '琴凳':'Piano Bench', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
-  '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet', '洞洞板':'Pegboard',
+  '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet', '洞洞板':'Pegboard', '飘窗座位':'Bay Window Seat', '鱼缸':'Aquarium',
 };
 const nm = s => LANG === 'en' ? (NAMES_EN[s] ?? s) : LANG === 'zht' ? s2t(s) : s;
 // 静态文案：元素上写 data-en / data-en-title，中文原文首次切换时存进 dataset
@@ -514,7 +514,7 @@ const LIB = [
     ['desk','长书桌',1600,700,'#d8c2a2'],['standdesk','升降桌 1.4m',1400,700,'#cbb79a'],['officechair','办公椅',620,620,'#4a4f55'],['bookshelf','大书架',1600,350,'#e2cfb4'],
     ['piano','立式钢琴',1500,600,'#1f1d1b'],['dpiano','电钢琴',1400,350,'#2f3237'],['pianostool','琴凳',350,350,'#3a3a3c'],
     ['treadmill','跑步机',800,1800,'#3a3a3c'],['armchair','阅读椅',750,800,'#c9a98a'],
-    ['pegboard','洞洞板',1200,80,'#cbb192']]},
+    ['pegboard','洞洞板',1200,80,'#cbb192'],['bayseat','飘窗座位',1200,500,'#efe6d8'],['aquarium','鱼缸',600,300,'#d7e6ec']]},
 ];
 const typeColor = t => { for (const c of LIB) for (const i of c.items) if (i[0]===t) return i[4]; return '#eee'; };
 
@@ -563,8 +563,11 @@ function defaultFurniture(){ return [
   F('dresser','梳妆台',2635,8917,800,450,90,'#cbb79c'),
   F('chair','椅子',720,9630.5,450,480,255,'#cfc6b8'), F('sidetable','边几',1240,9410,500,500,0,'#d9c3a3'),
   // 阳台靠外墙一端的家政柜：收纳柜（250 宽）+ 洗烘叠放 + 挂衣区（下方放脏衣篮），顶部一排吊柜；另一侧放一株大绿植
-  // 阳台西端（家政柜的另一侧）整面洞洞板，挂弹力带 / 跳绳 / 瑜伽垫 / 哑铃
-  F('pegboard','洞洞板',5500,10370,1200,80,270,'#cbb192',{y0:.1,h:1.8}),
+  // 阳台西端（家政柜的另一侧）整面洞洞板，挂弹力带 / 跳绳 / 瑜伽垫 / 哑铃；板底抬到 0.5 m
+  // 下方一排 1200 长飘窗座位（前脸三只抽屉），座位北段台面上放 600 鱼缸（前移 80 让开板厚）
+  F('pegboard','洞洞板',5500,10370,1200,80,270,'#cbb192',{y0:.5,h:1.8}),
+  F('bayseat','飘窗座位',5710,10370,1200,500,270,'#efe6d8'),
+  F('aquarium','鱼缸',5690,10070,600,300,270,'#d7e6ec',{y0:.49,h:.36}),
   F('wardrobe','收纳柜',8960,9745,250,600,90,'#efe6d8',{h:1.83}),
   F('washtower','洗烘叠放',8960,10170,600,600,90,'#e6ebee'), F('hangrail','挂衣区',8985,10795,650,550,90,'#d9c3a3'),
   F('hamper','脏衣篮',9040,10635,300,400,90,'#d8c7a8'), F('hamper','脏衣篮',9040,10955,300,400,90,'#d8c7a8'),
@@ -577,7 +580,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v18';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v19';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -760,6 +763,21 @@ function furnSVG(t,w,d,c,ex){
         s += `<circle cx="${px}" cy="${y + d*.34}" r="${r}" fill="#8a7a63" fill-opacity=".8"/><circle cx="${px}" cy="${y + d*.72}" r="${r}" fill="#8a7a63" fill-opacity=".8"/>`;
       }
       return s;
+    }
+    case 'bayseat': {                                     // 飘窗座位：座箱 + 坐垫 + 两个靠枕
+      let s = rc(x, y, w, d, c, 'rx="10"') + rc(x + 34, y + 26, w - 68, d - 52, shade(c, 1.03), 'rx="26"');
+      const pw = Math.min(260, w*.24), pd = Math.min(170, d*.42);
+      for (let k = 0; k < 2; k++) s += rc(x + 56 + k*(pw + 30), y + 40, pw, pd, k ? '#f2e6d8' : '#ffffff', 'rx="40"');
+      return s + ln(x, y + d - 26, x + w, y + d - 26, 'opacity=".45"');
+    }
+    case 'aquarium': {                                    // 鱼缸：玻璃箱 + 水体 + 三条小鱼 + 顶灯
+      let s = rc(x, y, w, d, '#d7e6ec', 'rx="10"') + rc(x + 26, y + 26, w - 52, d - 52, '#a2cbd4', 'rx="6"');
+      const fw = Math.min(90, w*.14);
+      [[-.24, .58, '#e08a4a'], [.06, .42, '#d9624b'], [.3, .68, '#e8b562']].forEach(([fx, fy, fc]) => {
+        const px = x + w*(.5 + fx), py = y + d*fy;
+        s += ec(px, py, fw, fw*.45, fc) + pa(`M${px - fw} ${py}l${-fw*.6} ${-fw*.4}v${fw*.8}Z`, fc);
+      });
+      return s + ln(x + 26, y + 26, x + w - 26, y + 26, 'opacity=".6"');
     }
     case 'opencloset': {
       let s = `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="${c}"/>` + pa(`M${x} ${y+d}V${y}H${x+w}V${y+d}`) + ln(x,y+d,x+w,y+d,DASH) + ln(x+50,0,x+w-50,0);
@@ -2527,6 +2545,7 @@ function buildFurniture(f){
     }
     case 'pegboard': {                                    // 洞洞板：f.y0 = 板底离地高度、f.h = 板高；挂钩上挂健身器材
       const y0 = f.y0 ?? .1, hh = f.h ?? 1.8, t = .02, fz = bz + t, pm = mat(c, {roughness:.8});
+      const dy = y0 - .1;                                 // 挂件随板底抬高整体上移（默认 y0=0.1 时位移为 0）
       // 孔阵做成画布纹理，只贴在朝前的 +z 面
       const cv = document.createElement('canvas'); cv.width = cv.height = 128;
       const c2 = cv.getContext('2d'); c2.fillStyle = c; c2.fillRect(0, 0, 128, 128);
@@ -2541,17 +2560,55 @@ function buildFurniture(f){
         const o = new THREE.Mesh(new THREE.TorusGeometry(R, .008, 8, 32), mat(col, {roughness:.55}));
         o.scale.y = ry; o.position.set(px, py, fz + .04); return sh(o);
       };
-      [-.48, -.3, -.08, .16, .45].forEach(px => g.add(rod([px, 1.78, fz], [px, 1.78, fz + .05], .006, hm, .004)));
-      g.add(hang(-.48, .09, 1.69, '#c9695a', 1), hang(-.3, .085, 1.66, '#5f6b62', .92));      // 弹力带 ×2
-      [-.14, -.02].forEach(px => g.add(box(.022, .12, .022, bk, px, 1.66, fz + .022)));        // 跳绳握柄
-      g.add(hang(-.08, .1, 1.53, '#6f8f8a', 1));                                              // 跳绳绳圈
+      [-.48, -.3, -.08, .16, .45].forEach(px => g.add(rod([px, 1.78 + dy, fz], [px, 1.78 + dy, fz + .05], .006, hm, .004)));
+      g.add(hang(-.48, .09, 1.69 + dy, '#c9695a', 1), hang(-.3, .085, 1.66 + dy, '#5f6b62', .92));      // 弹力带 ×2
+      [-.14, -.02].forEach(px => g.add(box(.022, .12, .022, bk, px, 1.66 + dy, fz + .022)));        // 跳绳握柄
+      g.add(hang(-.08, .1, 1.53 + dy, '#6f8f8a', 1));                                              // 跳绳绳圈
       const mroll = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .34, 24), mat('#8fa3b5', {roughness:.9}));
-      mroll.rotation.z = Math.PI/2; mroll.position.set(.16, 1.2, fz + .09); g.add(sh(mroll));   // 瑜伽垫（卷起）
-      g.add(box(.26, .022, .18, pm, .45, .56, bz + .09));                                     // 哑铃托板
+      mroll.rotation.z = Math.PI/2; mroll.position.set(.16, 1.2 + dy, fz + .09); g.add(sh(mroll));   // 瑜伽垫（卷起）
+      g.add(box(.26, .022, .18, pm, .45, .56 + dy, bz + .09));                                     // 哑铃托板
       [0, 1].forEach(i => { const zz = bz + .075 + i*.085;
-        g.add(rod([.35, .62, zz], [.55, .62, zz], .012, bk));
-        [-1, 1].forEach(s => g.add(rod([.45 + s*.075 - .028, .62, zz], [.45 + s*.075 + .028, .62, zz], .04, bk)));
+        g.add(rod([.35, .62 + dy, zz], [.55, .62 + dy, zz], .012, bk));
+        [-1, 1].forEach(s => g.add(rod([.45 + s*.075 - .028, .62 + dy, zz], [.45 + s*.075 + .028, .62 + dy, zz], .04, bk)));
       });
+      break;
+    }
+    case 'bayseat': {                                     // 飘窗座位：座箱（前脸抽屉）+ 坐垫 + 两个靠枕
+      const h0 = .36, h1 = .47, wm = woodM(c), fz = d/2;
+      g.add(box(w - .05, .05, d - .05, '#2c2824', 0, 0, -.015));                              // 内缩踢脚
+      g.add(rbox(w, h0 - .05, d, wm, 0, .05, 0, .005));                                        // 座箱
+      fronts(g, -w/2 + .006, .055, w - .012, h0 - .068, fz - .004, Math.max(2, Math.round(w/.45)), 1, wm, 'bar');
+      g.add(rbox(w - .02, .022, d - .02, mat('#efe8dc', {roughness:.7}), 0, h0 - .01, 0, .004));   // 台面板
+      g.add(rbox(w - .04, h1 - h0 + .01, d - .07, fabric('#efe8dc'), 0, h0 + .01, -.01, .03));     // 坐垫
+      [-1, 1].forEach(s => g.add(rot(rbox(.44, .44, .13, fabric(s < 0 ? '#fbf8f2' : '#f0e3d3'), s*(w/2 - .36), h0 + .08, bz + .11, .06), -.3)));
+      break;
+    }
+    case 'aquarium': {                                    // 鱼缸：垫板 + 底砂 + 水体 + 玻璃四壁 + 水草游鱼 + 过滤器 + 顶灯
+      const y0 = f.y0 ?? 0, hh = f.h ?? .36, t = .008, wt = hh*.76, base = y0 + .018;
+      const gl = mat('#cfe3ea', {transparent:true, opacity:.16, roughness:.04, metalness:.05, side:THREE.DoubleSide});
+      const water = mat('#8fc3c9', {transparent:true, opacity:.24, roughness:.12});
+      g.add(rbox(w + .03, .018, d + .03, mat('#2f3236', {roughness:.7}), 0, y0, 0, .004));       // 防震垫板
+      g.add(box(w - .004, t, d - .004, gl, 0, base, 0));                                          // 缸底玻璃
+      g.add(box(w - .012, .035, d - .012, mat('#cfc0a4', {roughness:1}), 0, base + t, 0));         // 底砂
+      g.add(box(w - 2*t, wt, d - 2*t, water, 0, base + t + .03, 0));                              // 水体
+      [1, -1].forEach(s => g.add(box(w, hh, t, gl, 0, base, s*(d/2 - t/2))));                      // 前后玻璃
+      [1, -1].forEach(s => g.add(box(t, hh, d, gl, s*(w/2 - t/2), base, 0)));                      // 左右玻璃
+      const greens = ['#4c7a4a', '#5f8f52', '#3f6b45'];
+      [-.36, -.18, .2, .34].forEach((px, i) => {                                                   // 水草
+        const hg = .1 + (i % 3)*.055;
+        g.add(cyl(.004, .011, hg, mat(greens[i % 3], {roughness:.85}), px*w, base + .05, d*.1, 10));
+        g.add(blob(.022, .032, .012, mat(greens[(i + 1) % 3], {roughness:.85}), px*w, base + .05 + hg, d*.1, 10));
+      });
+      [[-.3, .58, '#e08a4a'], [.08, .40, '#d9624b'], [.32, .66, '#e8b562']].forEach(([px, fy, fc]) => {   // 小鱼
+        const yf = base + .06 + wt*fy;
+        g.add(blob(.032, .015, .01, mat(fc, {roughness:.4}), px*w, yf, d*.02, 14));
+        g.add(blob(.014, .011, .004, mat(fc, {roughness:.4}), px*w - .045, yf, d*.02, 10));
+      });
+      g.add(box(.055, .125, .035, blackMetal(), w*.4, base + .06, bz + .05));                      // 过滤器
+      g.add(box(.028, .012, .012, '#7d848a', w*.4 + .028, base + .17, bz + .05));                   // 出水口
+      const ly = y0 + hh + .026;
+      g.add(box(w*.86, .012, .042, glowMat('#fff6e2', '#ffe9c0', 1), 0, ly, bz + .05));            // 顶部灯条
+      [-1, 1].forEach(s => g.add(box(.01, .05, .01, blackMetal(), s*w*.42, y0 + hh - .014, bz + .05)));
       break;
     }
     case 'hamper': {
