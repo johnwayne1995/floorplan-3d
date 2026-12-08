@@ -27,7 +27,8 @@ console.log('家具', FURN.length, '件 / 墙', D.WALLS.length, '段 / 房间', 
 
 /* ---------------- 投影（dimetric） ---------------- */
 const VW = 1800, VH = 1000, PAD_T = 112, PAD_B = 24, PAD_X = 40;
-const K = 1, V = 0.42;
+const K = 1;
+let V = 0.42;
 let S = 0.08, OX = 0, OY = 0;
 const raw = (x, y, z) => [(x - y) * K, (x + y) * V - (z || 0)];
 const px = (x, y, z) => { const r = raw(x, y, z); return [r[0] * S + OX, r[1] * S + OY]; };
@@ -41,10 +42,52 @@ const light = (c, t) => mix(c, '#fffdf4', t);
 const dark = (c, t) => mix(c, '#4a3a26', t);
 const sat = (c, t) => mix(c, '#c9a06a', t);
 
-const INK = '#3d372d', INK2 = '#7a6f5e';
-const STROKE = ' stroke="' + INK + '" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".88"';
-const STROKE_T = ' stroke="' + INK + '" stroke-width=".7" stroke-linejoin="round" stroke-opacity=".28"';
+let INK = '#3d372d', INK2 = '#7a6f5e';
+let STROKE = ' stroke="' + INK + '" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".88"';
+let STROKE_T = ' stroke="' + INK + '" stroke-width=".7" stroke-linejoin="round" stroke-opacity=".28"';
 const NS = ' stroke="none"';
+
+/* ---- 参考图风格：平涂 + 深褐墙顶剖切线 ---- */
+let REFM = false;
+const REF = {
+  ink: '#403a30', ink2: '#8a8172',
+  paper: '#f6f3ec', wall: '#fbf9f4', wallNear: '#f4f1e9', wallTop: '#3a352e',
+  floor: '#c29874', plank: '#a87a55', glass: '#e4ece4', frame: '#fbf9f4',
+  floor: null,
+  fc: {
+    bed:'#f1ece2', sofa:'#e7e3da', armchair:'#b4673d', chair:'#d8cbb5', pianostool:'#71685b',
+    table:'#c49a70', coffeetable:'#ded1b9', sidetable:'#c49a70',
+    nightstand:'#caa57b', desk:'#caa57b', standdesk:'#caa57b', officechair:'#71685b',
+    wardrobe:'#f0ebe1', opencloset:'#efe9dd', dresser:'#caa57b', bookshelf:'#c49a70',
+    cabinet:'#f0ebe1', shoecab:'#f0ebe1', tvstand:'#c9a274', winecab:'#a8805c',
+    counter:'#f2eee5', island:'#f2eee5', ksink:'#e0e8e5', stove:'#5c574e',
+    fridge:'#f5f3ec', washtower:'#f1f0e9', toilet:'#faf8f2', vanity:'#f2eee5',
+    shower:'#dbe6df', rug:'#dcc7a8', plant:'#8b9e78', aquarium:'#dbe6df', pegboard:'#d9c2a0',
+    bayseat:'#e0d1b8', hangrail:'#caa57b', hamper:'#dac8aa', wallcab:'#f1ede4',
+    mugshelf:'#d9c2a0', coffeemaker:'#837e74', dpiano:'#544f49'
+  },
+  floorMap: { wood:'#c29874', walnut:'#c29874', tile800:'#c29874', tile600:'#c29874', antislip:'#c29874', marble:'#c29874' },
+  wallMap: { b:'#faf8f2', e:'#faf8f2', n:'#faf8f2', low:'#faf8f2' }
+};
+REF.floor = '#c29874';
+const STD = { ready: false };
+function setRef(on) {
+  if (!STD.ready) {
+    STD.ready = true;
+    STD.INK = INK; STD.INK2 = INK2; STD.STROKE = STROKE; STD.STROKE_T = STROKE_T;
+    STD.FC = Object.assign({}, FC); STD.FLOOR = Object.assign({}, FLOOR); STD.WALL = Object.assign({}, WALL_COL);
+  }
+  REFM = on;
+  if (on) {
+    INK = REF.ink; INK2 = REF.ink2;
+    STROKE = ' stroke="' + INK + '" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".8"';
+    STROKE_T = ' stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round" stroke-opacity=".38"';
+    Object.assign(FC, REF.fc); Object.assign(FLOOR, REF.floorMap); Object.assign(WALL_COL, REF.wallMap);
+  } else {
+    INK = STD.INK; INK2 = STD.INK2; STROKE = STD.STROKE; STROKE_T = STD.STROKE_T;
+    Object.assign(FC, STD.FC); Object.assign(FLOOR, STD.FLOOR); Object.assign(WALL_COL, STD.WALL);
+  }
+}
 
 const poly = (pts, fill, st) => '<polygon points="' + pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" fill="' + fill + '"' + (st === undefined ? STROKE : (st || NS)) + '/>';
 const line = (a, b, col, w, dash, op) => '<line x1="' + f1(a[0]) + '" y1="' + f1(a[1]) + '" x2="' + f1(b[0]) + '" y2="' + f1(b[1]) + '" stroke="' + (col || INK) + '" stroke-width="' + (w || .8) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + (op !== undefined ? ' stroke-opacity="' + op + '"' : '') + ' stroke-linecap="round"/>';
@@ -92,14 +135,15 @@ function extrude(corners, z0, z1, col, opt) {
   }
   faces.sort((p, q) => p.near - q.near);
   let s = '';
-  if (!o.noShadow) {
+  if (!o.noShadow && !REFM) {
     const sh = corners.map(c => { const p = px(c[0], c[1], z0); return [p[0] + 4, p[1] + 5]; });
-    s += '<polygon points="' + sh.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" fill="#7d6b50" opacity="' + (o.soft ? .08 : .2) + '" filter="url(#sb)" stroke="none"/>';
+    s += '<polygon points="' + sh.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" fill="#7d6b50" opacity="' + (REFM ? .085 : (o.soft ? .08 : .2)) + '" filter="url(#sb)" stroke="none"/>';
   }
   const sh = (c2, t) => (typeof c2 === 'string' && c2[0] === '#') ? dark(c2, t) : c2;
   const st = o.soft ? STROKE_T : undefined;
-  for (const fc of faces) s += poly(fc.pts, o.face ? o.face : (fc.i === 1 ? sh(col, o.side === undefined ? .12 : o.side) : (fc.i === 2 ? sh(col, .05) : col)), st);
-  if (!o.noTop) s += poly(corners.map(c => px(c[0], c[1], z1)), o.top || light(col, .18), st);
+  const sd = REFM ? (o.side === undefined ? .055 : Math.min(o.side * .35, .09)) : (o.side === undefined ? .12 : o.side);
+  for (const fc of faces) s += poly(fc.pts, o.face ? o.face : (fc.i === 1 ? sh(col, sd) : (fc.i === 2 ? sh(col, REFM ? .025 : .05) : col)), st);
+  if (!o.noTop) s += poly(corners.map(c => px(c[0], c[1], z1)), o.top || (REFM ? light(col, .055) : light(col, .18)), st);
   if (o.opacity) s = '<g opacity="' + o.opacity + '">' + s + '</g>';
   return s;
 }
@@ -112,7 +156,7 @@ function cyl(f, u, v, z0, h, R, col, o) {
   const top = px(wp[0], wp[1], z0 + h), bot = px(wp[0], wp[1], z0);
   const rx = R * S * Math.SQRT2, ry = rx * V;
   let s = '';
-  if (!op.noShadow) s += '<ellipse cx="' + f1(bot[0] + 3) + '" cy="' + f1(bot[1] + 4) + '" rx="' + f1(rx * .95) + '" ry="' + f1(ry * .95) + '" fill="#7d6b50" opacity=".13" filter="url(#sb)"/>';
+  if (!op.noShadow && !REFM) s += '<ellipse cx="' + f1(bot[0] + 3) + '" cy="' + f1(bot[1] + 4) + '" rx="' + f1(rx * .95) + '" ry="' + f1(ry * .95) + '" fill="#7d6b50" opacity=".13" filter="url(#sb)"/>';
   s += '<path d="M' + f1(top[0] - rx) + ' ' + f1(top[1]) + 'L' + f1(bot[0] - rx) + ' ' + f1(bot[1])
     + 'A' + f1(rx) + ' ' + f1(ry) + ' 0 0 0 ' + f1(bot[0] + rx) + ' ' + f1(bot[1])
     + 'L' + f1(top[0] + rx) + ' ' + f1(top[1]) + 'Z" fill="' + col + '"' + STROKE + '/>';
@@ -169,6 +213,11 @@ function defs() {
   <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#bfe0e6" stop-opacity=".55"/><stop offset="1" stop-color="#9dc9d4" stop-opacity=".78"/>
   </linearGradient>
+  <pattern id="speck" width="9" height="9" patternUnits="userSpaceOnUse">
+    <circle cx="1.5" cy="2" r=".55" fill="#c9c0ae" opacity=".5"/>
+    <circle cx="6.4" cy="5.6" r=".4" fill="#d3cab8" opacity=".45"/>
+    <circle cx="3.4" cy="7.6" r=".35" fill="#c4baa7" opacity=".4"/>
+  </pattern>
   </defs>`;
 }
 
@@ -180,6 +229,7 @@ function bboxOf(poly) {
   return [x0, y0, x1, y1];
 }
 function floors() {
+  if (REFM) return floorsRef();
   let s = '';
   /* 整片底板投影 */
   let all = [];
@@ -220,6 +270,31 @@ function floors() {
   return s;
 }
 
+/* 参考图地面：整片平涂暖褐，仅留极淡的板缝与细轮廓 */
+function floorsRef() {
+  let s = '';
+  let all = [];
+  for (const r of D.ROOMS) all = all.concat(r.poly);
+  s += '<g opacity=".12" filter="url(#sbb)">' + poly(all.map(p => { const q = px(p[0], p[1], 0); return [q[0] + 8, q[1] + 12]; }), '#8a6a48', NS) + '</g>';
+  for (const r of D.ROOMS) s += poly(r.poly.map(p => px(p[0], p[1], 0)), (r.mat === 'wood' || r.mat === 'walnut') ? REF.floor : REF.floorMap.tile800, NS);
+  D.ROOMS.forEach((r, idx) => {
+    const pts = r.poly.map(p => px(p[0], p[1], 0));
+    const [x0, y0, x1, y1] = bboxOf(r.poly);
+    s += '<clipPath id="rf' + idx + '"><polygon points="' + pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ') + '"/></clipPath>';
+    s += '<g clip-path="url(#rf' + idx + ')">';
+    if (r.mat === 'wood' || r.mat === 'walnut') {
+      for (let y = Math.ceil(y0 / 330) * 330; y < y1; y += 330)
+        s += line(px(x0, y, 0), px(x1, y, 0), REF.plank, .9, null, .19);
+    } else {
+      for (let x = Math.ceil(x0 / 700) * 700; x < x1; x += 700) s += line(px(x, y0, 0), px(x, y1, 0), REF.plank, .8, null, .11);
+      for (let y = Math.ceil(y0 / 700) * 700; y < y1; y += 700) s += line(px(x0, y, 0), px(x1, y, 0), REF.plank, .8, null, .11);
+    }
+    s += '</g>';
+  });
+  for (const r of D.ROOMS) s += '<polygon points="' + r.poly.map(p => { const q = px(p[0], p[1], 0); return f1(q[0]) + ',' + f1(q[1]); }).join(' ') + '" fill="none" stroke="' + REF.ink + '" stroke-opacity=".26" stroke-width="1"/>';
+  return s;
+}
+
 /* ---------------- 墙体 + 门窗 ---------------- */
 const WALL_H = 1200, NEAR_H = 300, CUT = 1200;
 const isNear = (x0, y0, x1, y1) => {
@@ -232,6 +307,15 @@ function walls() {
   for (const w of D.WALLS) {
     const [x0, y0, x1, y1, type] = w;
     const near = isNear(x0, y0, x1, y1);
+    if (REFM) {
+      arr.push({
+        x0, y0, x1, y1, z0: 0, z1: near ? NEAR_H : WALL_H, near,
+        base: near ? REF.wallNear : REF.wall,
+        col: near ? REF.wallNear : REF.wall,
+        face: null, top: REF.wallTop
+      });
+      continue;
+    }
     const base = near ? light(WALL_COL[type] || '#f4e8d2', .05) : (WALL_COL[type] || '#f4e8d2');
     arr.push({
       x0, y0, x1, y1, z0: 0, z1: near ? NEAR_H : WALL_H, near,
@@ -247,6 +331,17 @@ function windows() {
   const arr = [];
   for (const win of D.WINS) {
     const [x0, y0, x1, y1] = win;
+    if (REFM) {
+      const sill = Math.round((win[4] ?? .9) * 1000);
+      if (sill >= WALL_H - 40) continue;
+      if (isNear(x0, y0, x1, y1)) {
+        arr.push({ x0, y0, x1, y1, z0: 0, z1: Math.min(Math.max(sill, 240), 300), col: REF.wall, sill: true });
+        continue;
+      }
+      if (sill > 60) arr.push({ x0, y0, x1, y1, z0: 0, z1: sill, col: REF.wall, sill: true });
+      arr.push({ x0, y0, x1, y1, z0: Math.max(sill, 0), z1: WALL_H, col: REF.glass, glass: true });
+      continue;
+    }
     const sill = Math.round((win[4] ?? .9) * 1000);
     if (sill >= WALL_H - 40) continue;
     if (isNear(x0, y0, x1, y1)) {
@@ -927,11 +1022,12 @@ DETAIL.plant = function (f, z0, h, col) {
     leaves.push([Math.cos(a) * rr, Math.sin(a) * rr, 74 + (i % 4) * 20, 17 + (i % 3) * 4, i % 2]);
   }
   leaves.sort((p, q) => q[1] - p[1]);
+  const lk = S / 0.0889;
   leaves.forEach(([dx, dy, hh, lw, sh]) => {
-    const tip = [base[0] + dx * 44, base[1] - hh + dy * 18];
+    const tip = [base[0] + dx * 44 * lk, base[1] - hh * lk + dy * 18 * lk];
     s += line(base, tip, '#6d7a53', 2, null, .8);
     const ang = Math.atan2(tip[1] - base[1], tip[0] - base[0]) * 180 / Math.PI + 90;
-    const ll = lw, ww = lw * .5;
+    const ll = lw * lk, ww = lw * .5 * lk;
     s += '<g transform="translate(' + f1(tip[0]) + ',' + f1(tip[1]) + ') rotate(' + f1(ang) + ')">'
       + '<path d="M0 0 C' + f1(ww) + ' ' + f1(-ll * .35) + ' ' + f1(ww * .8) + ' ' + f1(-ll) + ' 0 ' + f1(-ll)
       + ' C' + f1(-ww * .8) + ' ' + f1(-ll) + ' ' + f1(-ww) + ' ' + f1(-ll * .35) + ' 0 0Z" fill="' + (sh ? '#8fae7c' : '#78985f') + '" stroke="' + INK + '" stroke-width=".6" stroke-opacity=".25"/>'
@@ -1158,11 +1254,12 @@ function prop(k, x, y, r) {
     s += cyl(f, 0, 0, 0, 300, 130, '#b07a5f');
     s += ell(px(...AT(f, 0, 0), 300), 140 * S * Math.SQRT2 * .94, 140 * S * Math.SQRT2 * .94 * V, '#6b5a44', NS);
     const bp = px(...AT(f, 0, 0), 300);
+    const pk = S / 0.0889;
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2 + .5;
-      const tip = [bp[0] + Math.cos(a) * 26, bp[1] - 46 - (i % 3) * 16 + Math.sin(a) * 10];
+      const tip = [bp[0] + Math.cos(a) * 26 * pk, bp[1] - (46 + (i % 3) * 16) * pk + Math.sin(a) * 10 * pk];
       s += line(bp, tip, '#6d7a53', 1.8, null, .85);
-      s += '<g transform="translate(' + f1(tip[0]) + ',' + f1(tip[1]) + ') rotate(' + f1(a * 180 / Math.PI + 90) + ')">'
+      s += '<g transform="translate(' + f1(tip[0]) + ',' + f1(tip[1]) + ') rotate(' + f1(a * 180 / Math.PI + 90) + ') scale(' + f1(pk) + ')">'
         + '<path d="M0 0 C11 -8 11 -26 0 -34 C-11 -26 -11 -8 0 0Z" fill="' + (i % 2 ? '#87a672' : '#71915a') + '" stroke="' + INK + '" stroke-width=".6" stroke-opacity=".25"/></g>';
     }
   } else if (k === 'runner') {
@@ -1179,7 +1276,11 @@ function prop(k, x, y, r) {
 
 /* ---------------- 人物 ---------------- */
 function person(x, y, o) {
-  const op = o || {}, pose = op.pose || 'stand';
+  let op = o || {};
+  if (REFM) op = Object.assign({}, op, {
+    shirt: '#faf8f2', pants: '#3d372f', hair: '#2f2a24', shoe: '#3d372f', skin: '#eedbbb'
+  });
+  const pose = op.pose || 'stand';
   const z = op.z || 0;
   const H = (op.h || 1680) * S;
   const [gx, seatY] = px(x, y, z);
@@ -1226,18 +1327,18 @@ function person(x, y, o) {
 
   if (seated) {
     /* 远腿 */
-    s += legTo(pantsD, nx(-.03), hipY, nx(.14), seatY - H * .012, nx(.16), ny(.045), H * .058);
+    s += legTo(pantsD, nx(-.03), hipY, nx(.14), seatY - H * .012, nx(.16), ny(.045), H * (REFM ? .072 : .058));
     s += foot(nx(.16), 1, dark(shoe, .16));
     /* 远手 */
     s += seg([[nx(-.062), shY + H * .012], [nx(-.078), shY + H * .16], [nx(-.082), hipY + H * .03]], dark(shirt, .16), H * .046);
     s += dot([nx(-.083), hipY + H * .05], H * .022, H * .021, skin);
   } else if (pose === 'bend') {
-    s += legTo(pantsD, nx(-.055), hipY, nx(-.062), ny(.26), nx(-.07), ny(.05), H * .058);
+    s += legTo(pantsD, nx(-.055), hipY, nx(-.062), ny(.26), nx(-.07), ny(.05), H * (REFM ? .072 : .058));
     s += foot(nx(-.07), 1, dark(shoe, .16));
     s += seg([[shX - H * .07, shY + H * .012], [nx(-.086), ny(shU - .2)], [nx(-.092), ny(shU - .34)]], shirtD, H * .046);
     s += dot([nx(-.093), ny(shU - .325)], H * .022, H * .021, skin);
   } else {
-    s += legTo(pantsD, nx(-.042), hipY, nx(-.05), ny(.265), nx(-.055 - step), ny(.052), H * .058);
+    s += legTo(pantsD, nx(-.042), hipY, nx(-.05), ny(.265), nx(-.055 - step), ny(.052), H * (REFM ? .072 : .058));
     s += foot(nx(-.055 - step), 1, dark(shoe, .16));
     if (pose === 'carry') {
       s += seg([[shX - H * .07, shY + H * .012], [nx(-.052), ny(shU - .105)], [nx(.012), ny(shU - .2)]], dark(shirt, .2), H * .046);
@@ -1279,19 +1380,19 @@ function person(x, y, o) {
 
   /* ---- 近腿 ---- */
   if (seated) {
-    s += legTo(pants, nx(.012), hipY, nx(.20), seatY - H * .018, nx(.205), ny(.045), H * .06);
+    s += legTo(pants, nx(.012), hipY, nx(.20), seatY - H * .018, nx(.205), ny(.045), H * (REFM ? .072 : .06));
     s += foot(nx(.205), 1, shoe);
   } else if (pose === 'bend') {
-    s += legTo(pants, nx(.012), hipY, nx(.028), ny(.26), nx(.04), ny(.05), H * .06);
+    s += legTo(pants, nx(.012), hipY, nx(.028), ny(.26), nx(.04), ny(.05), H * (REFM ? .072 : .06));
     s += foot(nx(.04), 1, shoe);
   } else {
-    s += legTo(pants, nx(.03), hipY, nx(.042), ny(.265), nx(.05 + step * .85), ny(.052), H * .06);
+    s += legTo(pants, nx(.03), hipY, nx(.042), ny(.265), nx(.05 + step * .85), ny(.052), H * (REFM ? .072 : .06));
     s += foot(nx(.05 + step * .85), 1, shoe);
   }
 
   /* ---- 手臂 ---- */
   const arm = (col, a0, a1, a2, sleeve) => {
-    let q = seg([a0, a1, a2], dark(col, .38), H * .058);
+    let q = seg([a0, a1, a2], dark(col, .38), H * (REFM ? .072 : .058));
     q += seg([a0, a1, a2], dark(col, .06), H * .044);
     if (sleeve) {
       const dx = a2[0] - a1[0], dy = a2[1] - a1[1], L = Math.hypot(dx, dy) || 1;
@@ -1326,7 +1427,7 @@ function person(x, y, o) {
   {
     const hy = shY - H * .098;
     const hx = shX + H * (pose === 'bend' ? .012 : 0);
-    const rx = H * .06, ry = H * .069;
+    const rx = H * (REFM ? .066 : .06), ry = H * (REFM ? .075 : .069);
     /* 头发后侧（先画，露在头后） */
     s += path('M' + f1(hx - rx * .95) + ' ' + f1(hy + ry * .5)
       + 'C' + f1(hx - rx * 1.24) + ' ' + f1(hy - ry * .3) + ' ' + f1(hx - rx * .95) + ' ' + f1(hy - ry * .95) + ' ' + f1(hx - rx * .3) + ' ' + f1(hy - ry * 1.02)
@@ -1478,8 +1579,8 @@ const SCENES = [
   },
   {
     no: '04', title: '洗衣晾晒', en: 'LAUNDRY LOOP',
-    note: '次卧衣柜收衣 → 过道 → 客厅 → 阳台洗烘叠放 → 挂衣区。洗、烘、挂三件事在同一面墙上完成。',
-    tags: ['6 个停留点', '脏衣不进客厅沙发区', '动线不折返'],
+    note: '镜头拉近到客厅—阳台这一段：抱衣篮出门 → 洗烘叠放 → 挂衣区。按实况插画重画成高俯视的局部剖切，只保留这条动线真正经过的家具，虚线不再编号。',
+    tags: ['聚焦洗衣区 · 高俯视剖切', '洗—烘—挂一气呵成', '参考图风格重做'],
     pts: [[4300, 7060], [5100, 6520], [5320, 6130], [5760, 5920], [6300, 5580], [8150, 6120],
     [7300, 7000], [7900, 8600], [8420, 9400], [8720, 9880], [8830, 10300], [8960, 10700]],
     stops: [0, 3, 5, 7, 9, 11],
@@ -1509,6 +1610,375 @@ const SCENES = [
 ];
 
 autoFit();
+
+
+/* ---------------- 参考图风格：04 洗衣晾晒（聚焦局部剖切插画） ---------------- */
+const RW = 1080, RH = 1000;
+const FOCUS = { x0: 5300, y0: 7250, x1: 9500, y1: 11350 };
+const FOCUS_V = 0.72;
+
+function fitFocus() {
+  let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+  const acc = (x, y, z) => { const [a, b] = raw(x, y, z); if (a < mnx) mnx = a; if (a > mxx) mxx = a; if (b < mny) mny = b; if (b > mxy) mxy = b; };
+  const q = [[FOCUS.x0, FOCUS.y0], [FOCUS.x1, FOCUS.y0], [FOCUS.x1, FOCUS.y1], [FOCUS.x0, FOCUS.y1]];
+  for (const [x, y] of q) { acc(x, y, 0); acc(x, y, 1250); }
+  const PX = 120, PT = 128, PB = 128;
+  const wmm = mxx - mnx, hmm = mxy - mny;
+  const Sc = Math.min((RW - PX * 2) / wmm, (RH - PT - PB) / hmm);
+  return [Sc, PX + ((RW - PX * 2) - wmm * Sc) / 2 - mnx * Sc, PT + ((RH - PT - PB) - hmm * Sc) / 2 - mny * Sc];
+}
+
+/* 轴对齐线段裁剪到聚焦窗口 */
+function clipSeg(x0, y0, x1, y1) {
+  const W = FOCUS, dx = x1 - x0, dy = y1 - y0;
+  let t0 = 0, t1 = 1;
+  const p = [-dx, dx, -dy, dy], q = [x0 - W.x0, W.x1 - x0, y0 - W.y0, W.y1 - y0];
+  for (let i = 0; i < 4; i++) {
+    if (Math.abs(p[i]) < 1e-9) { if (q[i] < 0) return null; }
+    else {
+      const r = q[i] / p[i];
+      if (p[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; }
+      else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+  }
+  if (t1 - t0 < 0.001) return null;
+  return [x0 + dx * t0, y0 + dy * t0, x0 + dx * t1, y0 + dy * t1];
+}
+
+/* 参考图墙体：白立面 + 一条细深色剖切顶线（不填充顶面） */
+function wallRef(seg, z1) {
+  const [x0, y0, x1, y1] = seg;
+  const w = Math.max(Math.abs(x1 - x0), 26), d = Math.max(Math.abs(y1 - y0), 26);
+  const q = quadOf((x0 + x1) / 2, (y0 + y1) / 2, 0, w, d);
+  let s = extrude(q, 0, z1, REF.wall, { noShadow: true, noTop: true, side: .05, face: REF.wall });
+  const top = q.map(c => px(c[0], c[1], z1));
+  for (let i = 0; i < 4; i++) s += line(top[i], top[(i + 1) % 4], REF.wallTop, 2.1, null, .92);
+  return s;
+}
+
+/* 整片平涂地面（聚焦窗口的投影平行四边形） */
+function floorFocus() {
+  const q = [[FOCUS.x0, FOCUS.y0], [FOCUS.x1, FOCUS.y0], [FOCUS.x1, FOCUS.y1], [FOCUS.x0, FOCUS.y1]];
+  let s = poly(q.map(p => { const a = px(p[0], p[1], 0); return [a[0] + 5, a[1] + 8]; }), '#9b7b58', NS).replace('/>', ' opacity=".16"/>');
+  s += poly(q.map(p => px(p[0], p[1], 0)), REF.floor, ' stroke="' + REF.ink + '" stroke-width="1.3" stroke-opacity=".55" stroke-linejoin="round"');
+  return s;
+}
+
+/* 参考图窗：几乎透明的玻璃 + 白框细线 */
+function windowsFocus() {
+  let s = '';
+  for (const win of D.WINS) {
+    const c = clipSeg(win[0], win[1], win[2], win[3]);
+    if (!c) continue;
+    if (Math.abs(c[2] - c[0]) + Math.abs(c[3] - c[1]) < 90) continue;
+    const sill = Math.round((win[4] ?? .9) * 1000);
+    const z0 = sill > 60 ? Math.min(sill, 860) : 0, z1 = 1160;
+    const w = Math.max(Math.abs(c[2] - c[0]), 26), d = Math.max(Math.abs(c[3] - c[1]), 26);
+    const q = quadOf((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, 0, w, d);
+    s += extrude(q, z0, z1, REF.glass, { opacity: .22, noShadow: true, noTop: true, side: .02, soft: true, face: REF.glass });
+    const top = q.map(p => px(p[0], p[1], z1)), bot = q.map(p => px(p[0], p[1], z0));
+    for (let i = 0; i < 4; i++) s += line(bot[i], top[i], REF.frame, 2.4, null, .95);
+    for (let i = 0; i < 4; i++) s += line(bot[i], top[i], REF.ink, .8, null, .32);
+    /* 竖向分格 */
+    const horiz = Math.abs(c[2] - c[0]) >= Math.abs(c[3] - c[1]);
+    const a0 = horiz ? c[0] : c[1], a1 = horiz ? c[2] : c[3];
+    const n = Math.max(1, Math.round(Math.abs(a1 - a0) / 1150));
+    for (let i = 1; i < n; i++) {
+      const a = a0 + (a1 - a0) * i / n;
+      const pp = horiz ? [a, (c[1] + c[3]) / 2] : [(c[0] + c[2]) / 2, a];
+      s += line(px(pp[0], pp[1], z0), px(pp[0], pp[1], z1), REF.frame, 1.9, null, .9);
+      s += line(px(pp[0], pp[1], z0), px(pp[0], pp[1], z1), REF.ink, .7, null, .3);
+    }
+    s += line(px(c[0], c[1], z0), px(c[2], c[3], z0), REF.ink, 1.1, null, .5);
+  }
+  return s;
+}
+
+/* 窗内门：门板 + 开启弧 */
+function doorsFocus() {
+  let s = '';
+  for (const d of (D.DOORS || [])) {
+    const [hx0, hy0] = d.h;
+    if (hx0 < FOCUS.x0 - 200 || hx0 > FOCUS.x1 + 200 || hy0 < FOCUS.y0 - 200 || hy0 > FOCUS.y1 + 200) continue;
+    const L = d.len, cx = d.c[0], cy = d.c[1], ox = d.o[0], oy = d.o[1];
+    const arc = []; const a0 = Math.atan2(cy, cx);
+    let da = Math.atan2(oy, ox) - a0;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    for (let i = 0; i <= 14; i++) { const a = a0 + da * i / 14; arc.push(px(hx0 + Math.cos(a) * L, hy0 + Math.sin(a) * L, 0)); }
+    s += '<path d="M' + arc.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L') + '" fill="none" stroke="' + REF.ink + '" stroke-width=".85" stroke-dasharray="4 4" opacity=".4"/>';
+    const lf = L * .3;
+    s += poly([px(hx0, hy0, 0), px(hx0 + ox * lf, hy0 + oy * lf, 0), px(hx0 + ox * lf, hy0 + oy * lf, 1040), px(hx0, hy0, 1040)],
+      '#f3eee2', ' stroke="' + REF.ink + '" stroke-width=".9" stroke-opacity=".55" stroke-linejoin="round"');
+  }
+  return s;
+}
+
+/* 聚焦窗口内的家具 */
+function furnFocus() {
+  const W = FOCUS, skip = { tvstand: 1, plant: 1, dpiano: 1, pianostool: 1 };
+  return FURN.filter(f => !skip[f.type] && f.cx > W.x0 - 380 && f.cx < W.x1 + 380 && f.cy > W.y0 - 380 && f.cy < W.y1 + 380);
+}
+
+/* 墙面挂画 */
+function wallFrame(seg, u0, u1) {
+  const [x0, y0, x1, y1] = seg;
+  const horiz = Math.abs(x1 - x0) >= Math.abs(y1 - y0);
+  const a = horiz ? x0 : y0, b = horiz ? x1 : y1;
+  const pt = t => horiz ? [a + (b - a) * t, (y0 + y1) / 2] : [(x0 + x1) / 2, a + (b - a) * t];
+  const A = pt(u0), B = pt(u1), C = pt(u0 + (u1 - u0) * .15), D = pt(u1 - (u1 - u0) * .15);
+  const zA = 230, zB = 620;
+  let s = poly([px(A[0], A[1], zA), px(B[0], B[1], zA), px(B[0], B[1], zB), px(A[0], A[1], zB)],
+    '#f8f5ee', ' stroke="' + REF.ink + '" stroke-width="1" stroke-opacity=".7" stroke-linejoin="round"');
+  s += poly([px(C[0], C[1], zA + 66), px(D[0], D[1], zA + 66), px(D[0], D[1], zB - 66), px(C[0], C[1], zB - 66)],
+    '#ded7c6', ' stroke="' + REF.ink + '" stroke-width=".75" stroke-opacity=".4"');
+  s += line(px(C[0], C[1], zB - 92), px(D[0], D[1], zA + 92), '#b9ae97', 1, null, .75);
+  return s;
+}
+
+const FF = (x, y, rot) => ({ cx: x, cy: y, rot: rot || 0 });
+
+/* 锈红单人休闲椅（参考图的点睛色） */
+function loungeChairAt(x, y) {
+  const f = FF(x, y, 90), col = '#b4673d';
+  let s = '';
+  for (const [su, sv] of [[-1, -1], [1, -1], [-1, 1], [1, 1]])
+    s += B(f, su * 290, sv * 270, 52, 52, 0, 390, dark(col, .38), { noShadow: true });
+  s += B(f, 0, 60, 700, 600, 390, 440, col);
+  s += rpoly(Q(f, 0, 60, 700, 600).map(c => px(c[0], c[1], 440)), light(col, .12), 34, STROKE_T);
+  s += B(f, 0, -265, 700, 76, 440, 900, dark(col, .08));
+  s += rpoly(Q(f, 0, -265, 700, 76).map(c => px(c[0], c[1], 900)), light(col, .06), 24, STROKE_T);
+  for (const sg of [-1, 1]) {
+    s += B(f, sg * 345, 45, 52, 610, 440, 620, col, { noShadow: true });
+    s += B(f, sg * 345, -248, 52, 52, 440, 660, dark(col, .28), { noShadow: true });
+  }
+  return s;
+}
+
+/* 靠墙边柜 + 层板摆件 */
+function sideBoardAt(x, y) {
+  const f = FF(x, y, 0), col = '#e6dcc9';
+  let s = B(f, 0, 0, 900, 420, 0, 780, col);
+  s += B(f, 0, 0, 920, 440, 780, 810, dark(col, .16));
+  s += line(px(...AT(f, 0, 210), 40), px(...AT(f, 0, 210), 760), dark(col, .3), 1, null, .5);
+  for (const u of [-220, 220]) s += line(px(...AT(f, u, 210), 430), px(...AT(f, u, 210), 480), '#8a7a62', 3.4, null, .85);
+  /* 台面碗与杯 */
+  s += ell(px(...AT(f, -180, 0), 812), 90 * S * Math.SQRT2, 90 * S * Math.SQRT2 * V, '#8d7a5f', STROKE_T);
+  s += B(f, 200, 0, 90, 90, 810, 900, '#f2eee4', { noShadow: true });
+  return s;
+}
+
+/* 客厅吊灯 */
+function pendantAt(x, y) {
+  const c1 = px(x, y, 1320), c2 = px(x, y, 1180), c3 = px(x, y, 1900);
+  const r1 = 62 * S * Math.SQRT2, r2 = 150 * S * Math.SQRT2;
+  let s = line(c3, [c1[0], c1[1]], REF.ink, 1.5, null, .65);
+  s += poly([[c1[0] - r1, c1[1]], [c1[0] + r1, c1[1]], [c2[0] + r2, c2[1]], [c2[0] - r2, c2[1]]],
+    '#fbf9f4', ' stroke="' + REF.ink + '" stroke-width="1.1" stroke-opacity=".8" stroke-linejoin="round"');
+  s += ell([c2[0], c2[1] + 2], r2, r2 * V, '#efe9dd', ' stroke="' + REF.ink + '" stroke-width=".9" stroke-opacity=".6"');
+  return s;
+}
+
+/* 地毯上的猫 */
+function catAt(x, y) {
+  const c = px(x, y, 0), U = 1000 * S;
+  let s = ell([c[0] + 2, c[1] + 2], U * .28, U * .1, '#8a6a48', NS).replace('/>', ' opacity=".14"/>');
+  s += ell(c, U * .26, U * .11, '#fbf9f4', ' stroke="' + REF.ink + '" stroke-width="1" stroke-opacity=".7"');
+  const t = [c[0] - U * .25, c[1] - U * .02];
+  s += '<path d="M' + f1(t[0]) + ' ' + f1(t[1]) + 'q' + f1(-U * .16) + ' ' + f1(-U * .16) + ' ' + f1(-U * .02) + ' ' + f1(-U * .21) + '" fill="none" stroke="' + REF.ink + '" stroke-width="' + f1(U * .042) + '" stroke-linecap="round" opacity=".72"/>';
+  const hd = [c[0] + U * .2, c[1] - U * .1];
+  s += '<circle cx="' + f1(hd[0]) + '" cy="' + f1(hd[1]) + '" r="' + f1(U * .11) + '" fill="#fbf9f4" stroke="' + REF.ink + '" stroke-width="1" stroke-opacity=".7"/>';
+  s += poly([[hd[0] - U * .095, hd[1] - U * .06], [hd[0] - U * .08, hd[1] - U * .18], [hd[0] - U * .02, hd[1] - U * .095]], '#fbf9f4', ' stroke="' + REF.ink + '" stroke-width=".9" stroke-opacity=".7"');
+  s += poly([[hd[0] + U * .02, hd[1] - U * .095], [hd[0] + U * .08, hd[1] - U * .18], [hd[0] + U * .095, hd[1] - U * .06]], '#fbf9f4', ' stroke="' + REF.ink + '" stroke-width=".9" stroke-opacity=".7"');
+  s += '<circle cx="' + f1(hd[0] + U * .035) + '" cy="' + f1(hd[1]) + '" r="' + f1(U * .012) + '" fill="' + REF.ink + '"/>';
+  return s;
+}
+
+function booksAt(x, y) {
+  const cols = ['#cdb69c', '#8e9a86', '#b4673d'];
+  let s = '';
+  for (let i = 0; i < 3; i++) s += B(FF(x + i * 26, y + i * 18, 18), 0, 0, 280, 190, i * 32, i * 32 + 30, cols[i], { noShadow: true });
+  return s;
+}
+
+function laundryBasketAt(x, y) {
+  const f = FF(x, y, 0);
+  let s = cyl(f, 0, 0, 0, 430, 215, '#d8c7aa');
+  s += ell(px(x, y, 430), 215 * S * Math.SQRT2, 215 * S * Math.SQRT2 * V, '#eae0cb', STROKE_T);
+  ['#fbf9f4', '#b4673d', '#8e9a86'].forEach((c, i) => {
+    const a = i * 2.1;
+    s += ell(px(x + Math.cos(a) * 95, y + Math.sin(a) * 95, 452), 78 * S * Math.SQRT2, 78 * S * Math.SQRT2 * V,
+      c, ' stroke="' + REF.ink + '" stroke-width=".75" stroke-opacity=".4"');
+  });
+  return s;
+}
+
+function towelsAt(x, y) {
+  const f = FF(x + 240, y, 270);
+  let s = '';
+  ['#fbf9f4', '#dfe6dc', '#eae0cb'].forEach((c, i) => { s += B(f, 0, 0, 320, 230, 470 + i * 36, 470 + i * 36 + 32, c, { noShadow: true }); });
+  return s;
+}
+
+/* 单线虚线动线：无白底、无编号、无停留点 */
+function flowRef(pts) {
+  const P = pts.map(p => px(p[0], p[1], 50));
+  const R = 26;
+  let d = 'M' + f1(P[0][0]) + ' ' + f1(P[0][1]);
+  for (let i = 1; i < P.length - 1; i++) {
+    const a = P[i - 1], b = P[i], n = P[i + 1];
+    const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [n[0] - b[0], n[1] - b[1]];
+    const l1 = Math.hypot(v1[0], v1[1]) || 1, l2 = Math.hypot(v2[0], v2[1]) || 1;
+    const r = Math.min(R, l1 / 2.2, l2 / 2.2);
+    d += ' L' + f1(b[0] + v1[0] / l1 * r) + ' ' + f1(b[1] + v1[1] / l1 * r);
+    d += ' Q' + f1(b[0]) + ' ' + f1(b[1]) + ' ' + f1(b[0] + v2[0] / l2 * r) + ' ' + f1(b[1] + v2[1] / l2 * r);
+  }
+  d += ' L' + f1(P[P.length - 1][0]) + ' ' + f1(P[P.length - 1][1]);
+  let s = '<path d="' + d + '" fill="none" stroke="#4a4033" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="8 7" opacity=".95"/>';
+  const a = P[P.length - 2], b = P[P.length - 1];
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const p1 = [b[0] - Math.cos(ang) * 10, b[1] - Math.sin(ang) * 10];
+  s += poly([[b[0], b[1]], [p1[0] + Math.sin(ang) * 5.6, p1[1] - Math.cos(ang) * 5.6], [p1[0] - Math.sin(ang) * 5.6, p1[1] + Math.cos(ang) * 5.6]], REF.ink, NS);
+  return s;
+}
+
+function refMinimap(x0, y0) {
+  const ink = REF.ink;
+  const P = (u, v) => [x0 + (u - v) * 20, y0 + (u + v) * 10];
+  const cell = (a, b, c, d, fill) => '<polygon points="' + [P(a, b), P(c, b), P(c, d), P(a, d)].map(q => f1(q[0]) + ',' + f1(q[1])).join(' ') + '" fill="' + fill + '" stroke="' + ink + '" stroke-width="1" stroke-linejoin="round"/>';
+  let s = '<g opacity=".85">';
+  s += cell(0, 0, 3, 2, '#fbf9f4');
+  s += cell(0, 1, 1, 2, REF.floor);
+  for (let i = 1; i < 3; i++) s += line(P(i, 0), P(i, 2), ink, .75, null, .4);
+  s += line(P(0, 1), P(3, 1), ink, .75, null, .4);
+  [[0, 0], [3, 0], [0, 2], [3, 2], [1, 1]].forEach(([u, v]) => { const q = P(u, v); s += line(q, [q[0], q[1] - 14], ink, 1, null, .75); });
+  s += line([P(0, 0)[0], P(0, 0)[1] - 14], [P(3, 0)[0], P(3, 0)[1] - 14], ink, 1, null, .75);
+  s += line([P(0, 0)[0], P(0, 0)[1] - 14], [P(0, 2)[0], P(0, 2)[1] - 14], ink, 1, null, .75);
+  s += '</g>';
+  return s;
+}
+
+function refUI(no) {
+  const ink = REF.ink;
+  let s = '';
+  /* 左上「实况」胶囊 */
+  s += '<rect x="36" y="30" width="90" height="30" rx="15" fill="#e9e4d8" stroke="' + ink + '" stroke-width="1" stroke-opacity=".42"/>';
+  s += '<circle cx="53" cy="45" r="6.6" fill="none" stroke="' + ink + '" stroke-width="1.1"/>';
+  s += '<path d="M49.6 45l2.5 2.5 4.3-5.1" fill="none" stroke="' + ink + '" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>';
+  s += '<text x="66" y="49.4" font-size="12.5" fill="' + ink + '">实况</text>';
+  /* 右上序号 */
+  s += '<text x="' + (RW - 36) + '" y="50" text-anchor="end" font-size="13.5" fill="' + ink + '" letter-spacing="2" font-family="Georgia,serif">' + no + ' / 05</text>';
+
+  /* 左下：色块 + 图标 + 动线样本 */
+  const ly = RH - 168;
+  ['#eae0d0', '#c29874', '#5d6354', '#2e2b26'].forEach((c, i) => {
+    s += '<rect x="36" y="' + (ly + i * 22) + '" width="14" height="14" rx="2.5" fill="' + c + '" stroke="' + ink + '" stroke-width=".9" stroke-opacity=".45"/>';
+  });
+  const ix = 64;
+  /* 人 */
+  s += '<circle cx="' + ix + '" cy="' + (ly + 3.4) + '" r="3" fill="none" stroke="' + ink + '" stroke-width="1.05"/>';
+  s += '<path d="M' + (ix - 3.6) + ' ' + (ly + 19) + ' L' + (ix - 3) + ' ' + (ly + 8) + ' L' + (ix + 3) + ' ' + (ly + 8) + ' L' + (ix + 3.6) + ' ' + (ly + 19) + ' Z" fill="' + ink + '" opacity=".85"/>';
+  /* 植物 */
+  s += '<path d="M' + (ix - 4) + ' ' + (ly + 40) + ' L' + (ix + 4) + ' ' + (ly + 40) + ' L' + (ix + 3) + ' ' + (ly + 44) + ' L' + (ix - 3) + ' ' + (ly + 44) + ' Z" fill="' + ink + '" opacity=".8"/>';
+  s += '<path d="M' + ix + ' ' + (ly + 40) + ' C' + (ix - 7) + ' ' + (ly + 35) + ' ' + (ix - 6) + ' ' + (ly + 29) + ' ' + ix + ' ' + (ly + 30) + ' C' + (ix + 6) + ' ' + (ly + 29) + ' ' + (ix + 7) + ' ' + (ly + 35) + ' ' + ix + ' ' + (ly + 40) + 'Z" fill="none" stroke="' + ink + '" stroke-width="1.05"/>';
+  /* 座椅 */
+  s += '<path d="M' + (ix - 6) + ' ' + (ly + 55) + ' L' + (ix + 6) + ' ' + (ly + 55) + ' L' + (ix + 6) + ' ' + (ly + 64) + ' L' + (ix - 6) + ' ' + (ly + 64) + 'Z" fill="none" stroke="' + ink + '" stroke-width="1.05"/>';
+  s += '<path d="M' + (ix - 6) + ' ' + (ly + 55) + ' L' + (ix - 6) + ' ' + (ly + 49) + '" stroke="' + ink + '" stroke-width="1.05"/>';
+  s += '<line x1="' + (ix + 12) + '" y1="' + (ly + 2) + '" x2="' + (ix + 12) + '" y2="' + (ly + 64) + '" stroke="' + ink + '" stroke-width=".8" opacity=".22"/>';
+
+  const by = RH - 56;
+  s += '<line x1="36" y1="' + by + '" x2="108" y2="' + by + '" stroke="' + ink + '" stroke-width="1.6" stroke-dasharray="5 5" opacity=".85"/>';
+  s += '<path d="M108 ' + (by - 6) + 'L116 ' + by + 'L108 ' + (by + 6) + 'Z" fill="' + ink + '"/>';
+  s += '<text x="126" y="' + (by + 4) + '" font-size="11" fill="' + ink + '" opacity=".8">生活动线</text>';
+
+  s += refMinimap(RW - 150, RH - 128);
+  return s;
+}
+
+function refSceneSVG(sc) {
+  const V0 = V, S0 = S, OX0 = OX, OY0 = OY;
+  V = FOCUS_V;
+  const [Sc, OXc, OYc] = fitFocus();
+  S = Sc; OX = OXc; OY = OYc;
+  setRef(true);
+
+  let s = '<svg viewBox="0 0 ' + RW + ' ' + RH + '" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="\'Noto Sans SC\',\'PingFang SC\',\'Microsoft YaHei\',sans-serif">';
+  s += defs();
+  s += '<rect width="' + RW + '" height="' + RH + '" fill="' + REF.paper + '"/>';
+  s += floorFocus();
+
+  const items = [];
+  /* 真实内墙（裁到窗口内） */
+  D.WALLS.forEach(w => {
+    const c = clipSeg(w[0], w[1], w[2], w[3]);
+    if (!c) return;
+    const len = Math.abs(c[2] - c[0]) + Math.abs(c[3] - c[1]);
+    if (len < 260) return;
+    items.push({ d: (c[0] + c[1] + c[2] + c[3]) / 2, s: wallRef(c, 900) });
+  });
+  /* 窗口四边的剖切墙 */
+  const T = 120;
+  const edges = [
+    [FOCUS.x0, FOCUS.y0, FOCUS.x1, FOCUS.y0, 760],
+    [FOCUS.x0, FOCUS.y0, FOCUS.x0, FOCUS.y1, 760],
+    [FOCUS.x1, FOCUS.y0, FOCUS.x1, FOCUS.y1, 330],
+    [FOCUS.x0, FOCUS.y1, FOCUS.x1, FOCUS.y1, 330]
+  ];
+  for (const e of edges) {
+    const horiz = Math.abs(e[2] - e[0]) >= Math.abs(e[3] - e[1]);
+    const seg = horiz ? [e[0], e[1] - T / 2, e[2], e[3] + T / 2] : [e[0] - T / 2, e[1], e[2] + T / 2, e[3]];
+    items.push({ d: (e[0] + e[1] + e[2] + e[3]) / 2 + (horiz ? 4000 : 4100), s: wallRef(seg, e[4]) });
+  }
+  /* 边界墙上的门洞与挂画（参考图的墙面细节） */
+  const nw = [FOCUS.x0, FOCUS.y0, FOCUS.x1, FOCUS.y0];
+  items.push({ d: 2e7, s: wallFrame(nw, .12, .19) + wallFrame(nw, .76, .83) });
+  items.push({ d: 2e7 + 1, s: poly([
+    px(7000, FOCUS.y0, 0), px(7920, FOCUS.y0, 0),
+    px(7920, FOCUS.y0, 700), px(7000, FOCUS.y0, 700)
+  ], '#e9dcc4', ' stroke="' + REF.ink + '" stroke-width="1.1" stroke-opacity=".65" stroke-linejoin="round"')
+    + line(px(7000, FOCUS.y0, 700), px(7920, FOCUS.y0, 700), '#c9b391', 2, null, .8)
+    + line(px(7460, FOCUS.y0, 0), px(7460, FOCUS.y0, 690), '#c9b391', 1, null, .45) });
+
+  items.push({ d: -9e5, s: doorsFocus() });
+  items.push({ d: -8.9e5, s: windowsFocus() });
+
+  for (const f of furnFocus()) {
+    if (f.type === 'rug') { items.push({ d: -1e6, s: furnItem(f).s }); continue; }
+    items.push(furnItem(f));
+  }
+
+  /* 洗衣相关的小物 */
+  /* 示意陈设：锈红单人椅 / 边柜 / 吊灯 */
+  items.push({ d: 6650 + 8800, s: loungeChairAt(6650, 8800) });
+  items.push({ d: 8900 + 8580, s: sideBoardAt(8900, 8580) });
+  items.push({ d: 3e7, s: pendantAt(7650, 8550) });
+  items.push({ d: 8600 + 9600, s: laundryBasketAt(8600, 9600) });
+  items.push({ d: 6000 + 10280, s: towelsAt(6000, 10280) });
+  items.push({ d: 7300 + 8200, s: catAt(7300, 8200) });
+  items.push({ d: 6200 + 7900, s: booksAt(6200, 7900) });
+  items.push({ d: 9250 + 11150, s: prop('pot', 9250, 11150, 0) });
+  items.push({ d: 7100 + 9100, s: prop('slipper', 7100, 9100, 20) });
+
+  const people = [
+    { x: 6000, y: 8800, pose: 'walk', shirt: '#fbf9f4', pants: '#3d372f', hair: '#2f2a24', shoe: '#3d372f' },
+    { x: 8200, y: 8600, pose: 'carry', shirt: '#fbf9f4', pants: '#3d372f', hair: '#2f2a24', shoe: '#3d372f' },
+    { x: 5750, y: 10370, pose: 'sit', z: 470, h: 1560, shirt: '#fbf9f4', pants: '#3d372f', hair: '#9a9188', shoe: '#3d372f' },
+    { x: 8800, y: 10600, pose: 'reach', shirt: '#fbf9f4', pants: '#3d372f', hair: '#2f2a24', shoe: '#3d372f' }
+  ];
+  for (const pp of people) items.push({ d: 4e7 + pp.x + pp.y, s: person(pp.x, pp.y, pp) });
+
+  items.sort((a, b) => a.d - b.d);
+  for (const it of items) s += it.s;
+
+  const pts = [[5880, 8520], [6420, 8820], [7000, 9200], [7580, 9580], [8060, 9960], [8380, 10280], [8520, 10580], [8680, 10860], [8820, 11100]];
+  s += flowRef(pts);
+  s += refUI(sc.no);
+  s += '</svg>';
+
+  setRef(false);
+  V = V0; S = S0; OX = OX0; OY = OY0;
+  return s;
+}
 
 /* ---------------- 组装 ---------------- */
 function roomLabels() {
@@ -1571,7 +2041,7 @@ function sceneSVG(sc) {
 
 const cards = SCENES.map(sc => {
   const tags = sc.tags.map(t => '<span>' + t + '</span>').join('');
-  return '<figure class="card">' + sceneSVG(sc) +
+  return '<figure class="card">' + (sc.no === '04' ? refSceneSVG(sc) : sceneSVG(sc)) +
     '<figcaption><p class="note">' + sc.note + '</p><div class="tags">' + tags + '</div></figcaption></figure>';
 }).join('\n');
 
