@@ -1579,8 +1579,8 @@ const SCENES = [
   },
   {
     no: '04', title: '洗衣晾晒', en: 'LAUNDRY LOOP',
-    note: '镜头拉近到客厅—阳台这一段：抱衣篮出门 → 洗烘叠放 → 挂衣区。按实况插画重画成高俯视的局部剖切，只保留这条动线真正经过的家具，虚线不再编号。',
-    tags: ['聚焦洗衣区 · 高俯视剖切', '洗—烘—挂一气呵成', '参考图风格重做'],
+    note: '从次卧衣柜收出一篮衣服，经次卧门 → 过道 → 餐厅 → 客厅 → 阳台，洗烘叠放后挂上挂衣杆。整层剖切，看这条线要拐几个弯、会不会撞上家具。',
+    tags: ['全屋剖切 · 一条虚线走到底', '次卧到阳台 18 m', '洗—烘—挂一气呵成'],
     pts: [[4300, 7060], [5100, 6520], [5320, 6130], [5760, 5920], [6300, 5580], [8150, 6120],
     [7300, 7000], [7900, 8600], [8420, 9400], [8720, 9880], [8830, 10300], [8960, 10700]],
     stops: [0, 3, 5, 7, 9, 11],
@@ -1612,17 +1612,17 @@ const SCENES = [
 autoFit();
 
 
-/* ---------------- 参考图风格：04 洗衣晾晒（聚焦局部剖切插画） ---------------- */
-const RW = 1080, RH = 1000;
-const FOCUS = { x0: 5300, y0: 7250, x1: 9500, y1: 11350 };
-const FOCUS_V = 0.72;
+/* ---------------- 参考图风格：04 洗衣晾晒（全屋剖切插画） ---------------- */
+const RW = 1800, RH = 1000;
+const FOCUS = { x0: -330, y0: -330, x1: 10050, y1: 11430 };
+const FOCUS_V = 0.5;
 
 function fitFocus() {
   let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
   const acc = (x, y, z) => { const [a, b] = raw(x, y, z); if (a < mnx) mnx = a; if (a > mxx) mxx = a; if (b < mny) mny = b; if (b > mxy) mxy = b; };
   const q = [[FOCUS.x0, FOCUS.y0], [FOCUS.x1, FOCUS.y0], [FOCUS.x1, FOCUS.y1], [FOCUS.x0, FOCUS.y1]];
   for (const [x, y] of q) { acc(x, y, 0); acc(x, y, 1250); }
-  const PX = 120, PT = 128, PB = 128;
+  const PX = 70, PT = 146, PB = 74;
   const wmm = mxx - mnx, hmm = mxy - mny;
   const Sc = Math.min((RW - PX * 2) / wmm, (RH - PT - PB) / hmm);
   return [Sc, PX + ((RW - PX * 2) - wmm * Sc) / 2 - mnx * Sc, PT + ((RH - PT - PB) - hmm * Sc) / 2 - mny * Sc];
@@ -1716,68 +1716,20 @@ function doorsFocus() {
 
 /* 聚焦窗口内的家具 */
 function furnFocus() {
-  const W = FOCUS, skip = { tvstand: 1, plant: 1, dpiano: 1, pianostool: 1 };
+  const W = FOCUS, skip = {};
   return FURN.filter(f => !skip[f.type] && f.cx > W.x0 - 380 && f.cx < W.x1 + 380 && f.cy > W.y0 - 380 && f.cy < W.y1 + 380);
 }
 
-/* 墙面挂画 */
-function wallFrame(seg, u0, u1) {
-  const [x0, y0, x1, y1] = seg;
-  const horiz = Math.abs(x1 - x0) >= Math.abs(y1 - y0);
-  const a = horiz ? x0 : y0, b = horiz ? x1 : y1;
-  const pt = t => horiz ? [a + (b - a) * t, (y0 + y1) / 2] : [(x0 + x1) / 2, a + (b - a) * t];
-  const A = pt(u0), B = pt(u1), C = pt(u0 + (u1 - u0) * .15), D = pt(u1 - (u1 - u0) * .15);
-  const zA = 230, zB = 620;
-  let s = poly([px(A[0], A[1], zA), px(B[0], B[1], zA), px(B[0], B[1], zB), px(A[0], A[1], zB)],
-    '#f8f5ee', ' stroke="' + REF.ink + '" stroke-width="1" stroke-opacity=".7" stroke-linejoin="round"');
-  s += poly([px(C[0], C[1], zA + 66), px(D[0], D[1], zA + 66), px(D[0], D[1], zB - 66), px(C[0], C[1], zB - 66)],
-    '#ded7c6', ' stroke="' + REF.ink + '" stroke-width=".75" stroke-opacity=".4"');
-  s += line(px(C[0], C[1], zB - 92), px(D[0], D[1], zA + 92), '#b9ae97', 1, null, .75);
-  return s;
+/* 全屋剖切：越靠近观者（x+y 越大）的墙压得越低，免得挡住室内 */
+function wallZ(seg) {
+  const dp = (seg[0] + seg[1] + seg[2] + seg[3]) / 2;
+  if (dp > 17000) return 240;
+  if (dp > 14000) return 430;
+  if (dp > 11500) return 640;
+  return 900;
 }
 
 const FF = (x, y, rot) => ({ cx: x, cy: y, rot: rot || 0 });
-
-/* 锈红单人休闲椅（参考图的点睛色） */
-function loungeChairAt(x, y) {
-  const f = FF(x, y, 90), col = '#b4673d';
-  let s = '';
-  for (const [su, sv] of [[-1, -1], [1, -1], [-1, 1], [1, 1]])
-    s += B(f, su * 290, sv * 270, 52, 52, 0, 390, dark(col, .38), { noShadow: true });
-  s += B(f, 0, 60, 700, 600, 390, 440, col);
-  s += rpoly(Q(f, 0, 60, 700, 600).map(c => px(c[0], c[1], 440)), light(col, .12), 34, STROKE_T);
-  s += B(f, 0, -265, 700, 76, 440, 900, dark(col, .08));
-  s += rpoly(Q(f, 0, -265, 700, 76).map(c => px(c[0], c[1], 900)), light(col, .06), 24, STROKE_T);
-  for (const sg of [-1, 1]) {
-    s += B(f, sg * 345, 45, 52, 610, 440, 620, col, { noShadow: true });
-    s += B(f, sg * 345, -248, 52, 52, 440, 660, dark(col, .28), { noShadow: true });
-  }
-  return s;
-}
-
-/* 靠墙边柜 + 层板摆件 */
-function sideBoardAt(x, y) {
-  const f = FF(x, y, 0), col = '#e6dcc9';
-  let s = B(f, 0, 0, 900, 420, 0, 780, col);
-  s += B(f, 0, 0, 920, 440, 780, 810, dark(col, .16));
-  s += line(px(...AT(f, 0, 210), 40), px(...AT(f, 0, 210), 760), dark(col, .3), 1, null, .5);
-  for (const u of [-220, 220]) s += line(px(...AT(f, u, 210), 430), px(...AT(f, u, 210), 480), '#8a7a62', 3.4, null, .85);
-  /* 台面碗与杯 */
-  s += ell(px(...AT(f, -180, 0), 812), 90 * S * Math.SQRT2, 90 * S * Math.SQRT2 * V, '#8d7a5f', STROKE_T);
-  s += B(f, 200, 0, 90, 90, 810, 900, '#f2eee4', { noShadow: true });
-  return s;
-}
-
-/* 客厅吊灯 */
-function pendantAt(x, y) {
-  const c1 = px(x, y, 1320), c2 = px(x, y, 1180), c3 = px(x, y, 1900);
-  const r1 = 62 * S * Math.SQRT2, r2 = 150 * S * Math.SQRT2;
-  let s = line(c3, [c1[0], c1[1]], REF.ink, 1.5, null, .65);
-  s += poly([[c1[0] - r1, c1[1]], [c1[0] + r1, c1[1]], [c2[0] + r2, c2[1]], [c2[0] - r2, c2[1]]],
-    '#fbf9f4', ' stroke="' + REF.ink + '" stroke-width="1.1" stroke-opacity=".8" stroke-linejoin="round"');
-  s += ell([c2[0], c2[1] + 2], r2, r2 * V, '#efe9dd', ' stroke="' + REF.ink + '" stroke-width=".9" stroke-opacity=".6"');
-  return s;
-}
 
 /* 地毯上的猫 */
 function catAt(x, y) {
@@ -1791,32 +1743,6 @@ function catAt(x, y) {
   s += poly([[hd[0] - U * .095, hd[1] - U * .06], [hd[0] - U * .08, hd[1] - U * .18], [hd[0] - U * .02, hd[1] - U * .095]], '#fbf9f4', ' stroke="' + REF.ink + '" stroke-width=".9" stroke-opacity=".7"');
   s += poly([[hd[0] + U * .02, hd[1] - U * .095], [hd[0] + U * .08, hd[1] - U * .18], [hd[0] + U * .095, hd[1] - U * .06]], '#fbf9f4', ' stroke="' + REF.ink + '" stroke-width=".9" stroke-opacity=".7"');
   s += '<circle cx="' + f1(hd[0] + U * .035) + '" cy="' + f1(hd[1]) + '" r="' + f1(U * .012) + '" fill="' + REF.ink + '"/>';
-  return s;
-}
-
-function booksAt(x, y) {
-  const cols = ['#cdb69c', '#8e9a86', '#b4673d'];
-  let s = '';
-  for (let i = 0; i < 3; i++) s += B(FF(x + i * 26, y + i * 18, 18), 0, 0, 280, 190, i * 32, i * 32 + 30, cols[i], { noShadow: true });
-  return s;
-}
-
-function laundryBasketAt(x, y) {
-  const f = FF(x, y, 0);
-  let s = cyl(f, 0, 0, 0, 430, 215, '#d8c7aa');
-  s += ell(px(x, y, 430), 215 * S * Math.SQRT2, 215 * S * Math.SQRT2 * V, '#eae0cb', STROKE_T);
-  ['#fbf9f4', '#b4673d', '#8e9a86'].forEach((c, i) => {
-    const a = i * 2.1;
-    s += ell(px(x + Math.cos(a) * 95, y + Math.sin(a) * 95, 452), 78 * S * Math.SQRT2, 78 * S * Math.SQRT2 * V,
-      c, ' stroke="' + REF.ink + '" stroke-width=".75" stroke-opacity=".4"');
-  });
-  return s;
-}
-
-function towelsAt(x, y) {
-  const f = FF(x + 240, y, 270);
-  let s = '';
-  ['#fbf9f4', '#dfe6dc', '#eae0cb'].forEach((c, i) => { s += B(f, 0, 0, 320, 230, 470 + i * 36, 470 + i * 36 + 32, c, { noShadow: true }); });
   return s;
 }
 
@@ -1834,7 +1760,7 @@ function flowRef(pts) {
     d += ' Q' + f1(b[0]) + ' ' + f1(b[1]) + ' ' + f1(b[0] + v2[0] / l2 * r) + ' ' + f1(b[1] + v2[1] / l2 * r);
   }
   d += ' L' + f1(P[P.length - 1][0]) + ' ' + f1(P[P.length - 1][1]);
-  let s = '<path d="' + d + '" fill="none" stroke="#4a4033" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="8 7" opacity=".95"/>';
+  let s = '<path d="' + d + '" fill="none" stroke="#332d24" stroke-width="3.1" stroke-linecap="round" stroke-dasharray="9 7" opacity=".96"/>';
   const a = P[P.length - 2], b = P[P.length - 1];
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const p1 = [b[0] - Math.cos(ang) * 10, b[1] - Math.sin(ang) * 10];
@@ -1842,56 +1768,47 @@ function flowRef(pts) {
   return s;
 }
 
-function refMinimap(x0, y0) {
-  const ink = REF.ink;
-  const P = (u, v) => [x0 + (u - v) * 20, y0 + (u + v) * 10];
-  const cell = (a, b, c, d, fill) => '<polygon points="' + [P(a, b), P(c, b), P(c, d), P(a, d)].map(q => f1(q[0]) + ',' + f1(q[1])).join(' ') + '" fill="' + fill + '" stroke="' + ink + '" stroke-width="1" stroke-linejoin="round"/>';
-  let s = '<g opacity=".85">';
-  s += cell(0, 0, 3, 2, '#fbf9f4');
-  s += cell(0, 1, 1, 2, REF.floor);
-  for (let i = 1; i < 3; i++) s += line(P(i, 0), P(i, 2), ink, .75, null, .4);
-  s += line(P(0, 1), P(3, 1), ink, .75, null, .4);
-  [[0, 0], [3, 0], [0, 2], [3, 2], [1, 1]].forEach(([u, v]) => { const q = P(u, v); s += line(q, [q[0], q[1] - 14], ink, 1, null, .75); });
-  s += line([P(0, 0)[0], P(0, 0)[1] - 14], [P(3, 0)[0], P(3, 0)[1] - 14], ink, 1, null, .75);
-  s += line([P(0, 0)[0], P(0, 0)[1] - 14], [P(0, 2)[0], P(0, 2)[1] - 14], ink, 1, null, .75);
-  s += '</g>';
-  return s;
-}
-
 function refUI(no) {
   const ink = REF.ink;
   let s = '';
-  /* 左上「实况」胶囊 */
-  s += '<rect x="36" y="30" width="90" height="30" rx="15" fill="#e9e4d8" stroke="' + ink + '" stroke-width="1" stroke-opacity=".42"/>';
-  s += '<circle cx="53" cy="45" r="6.6" fill="none" stroke="' + ink + '" stroke-width="1.1"/>';
-  s += '<path d="M49.6 45l2.5 2.5 4.3-5.1" fill="none" stroke="' + ink + '" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>';
-  s += '<text x="66" y="49.4" font-size="12.5" fill="' + ink + '">实况</text>';
-  /* 右上序号 */
-  s += '<text x="' + (RW - 36) + '" y="50" text-anchor="end" font-size="13.5" fill="' + ink + '" letter-spacing="2" font-family="Georgia,serif">' + no + ' / 05</text>';
+  /* 左上：标题 */
+  s += '<text x="70" y="44" font-size="11.5" fill="' + ink + '" letter-spacing="3.6" opacity=".55" font-family="Georgia,serif">SCENARIO ' + no + '</text>';
+  s += '<text x="70" y="84" font-size="28" fill="' + ink + '" font-weight="600" letter-spacing="2">洗衣晾晒</text>';
+  s += '<text x="212" y="81" font-size="12" fill="' + ink + '" letter-spacing="2.6" opacity=".5" font-family="Georgia,serif">LAUNDRY LOOP</text>';
+  s += line([70, 100], [320, 100], ink, 1, null, .22);
+  /* 右上：序号 */
+  s += '<text x="' + (RW - 70) + '" y="48" text-anchor="end" font-size="12" fill="' + ink + '" opacity=".6" letter-spacing="2.4" font-family="Georgia,serif">' + no + ' / 05</text>';
 
-  /* 左下：色块 + 图标 + 动线样本 */
-  const ly = RH - 168;
-  ['#eae0d0', '#c29874', '#5d6354', '#2e2b26'].forEach((c, i) => {
-    s += '<rect x="36" y="' + (ly + i * 22) + '" width="14" height="14" rx="2.5" fill="' + c + '" stroke="' + ink + '" stroke-width=".9" stroke-opacity=".45"/>';
-  });
-  const ix = 64;
-  /* 人 */
-  s += '<circle cx="' + ix + '" cy="' + (ly + 3.4) + '" r="3" fill="none" stroke="' + ink + '" stroke-width="1.05"/>';
-  s += '<path d="M' + (ix - 3.6) + ' ' + (ly + 19) + ' L' + (ix - 3) + ' ' + (ly + 8) + ' L' + (ix + 3) + ' ' + (ly + 8) + ' L' + (ix + 3.6) + ' ' + (ly + 19) + ' Z" fill="' + ink + '" opacity=".85"/>';
-  /* 植物 */
-  s += '<path d="M' + (ix - 4) + ' ' + (ly + 40) + ' L' + (ix + 4) + ' ' + (ly + 40) + ' L' + (ix + 3) + ' ' + (ly + 44) + ' L' + (ix - 3) + ' ' + (ly + 44) + ' Z" fill="' + ink + '" opacity=".8"/>';
-  s += '<path d="M' + ix + ' ' + (ly + 40) + ' C' + (ix - 7) + ' ' + (ly + 35) + ' ' + (ix - 6) + ' ' + (ly + 29) + ' ' + ix + ' ' + (ly + 30) + ' C' + (ix + 6) + ' ' + (ly + 29) + ' ' + (ix + 7) + ' ' + (ly + 35) + ' ' + ix + ' ' + (ly + 40) + 'Z" fill="none" stroke="' + ink + '" stroke-width="1.05"/>';
-  /* 座椅 */
-  s += '<path d="M' + (ix - 6) + ' ' + (ly + 55) + ' L' + (ix + 6) + ' ' + (ly + 55) + ' L' + (ix + 6) + ' ' + (ly + 64) + ' L' + (ix - 6) + ' ' + (ly + 64) + 'Z" fill="none" stroke="' + ink + '" stroke-width="1.05"/>';
-  s += '<path d="M' + (ix - 6) + ' ' + (ly + 55) + ' L' + (ix - 6) + ' ' + (ly + 49) + '" stroke="' + ink + '" stroke-width="1.05"/>';
-  s += '<line x1="' + (ix + 12) + '" y1="' + (ly + 2) + '" x2="' + (ix + 12) + '" y2="' + (ly + 64) + '" stroke="' + ink + '" stroke-width=".8" opacity=".22"/>';
+  /* 底部：细图例 */
+  const by = RH - 30;
+  const chip = (x, c, t) => '<rect x="' + x + '" y="' + (by - 11) + '" width="11" height="11" rx="2" fill="' + c + '" stroke="' + ink + '" stroke-width=".8" stroke-opacity=".4"/>'
+    + '<text x="' + (x + 19) + '" y="' + by + '" font-size="11.5" fill="' + ink + '" opacity=".7">' + t + '</text>';
+  s += chip(70, REF.wall, '剖切墙体');
+  s += chip(172, REF.floor, '地面');
+  s += chip(246, '#eae0cb', '布艺');
+  s += '<line x1="330" y1="' + (by - 5) + '" x2="360" y2="' + (by - 5) + '" stroke="#4a4033" stroke-width="2.4" stroke-dasharray="6 5"/>';
+  s += '<text x="368" y="' + by + '" font-size="11.5" fill="' + ink + '" opacity=".7">洗衣动线</text>';
 
-  const by = RH - 56;
-  s += '<line x1="36" y1="' + by + '" x2="108" y2="' + by + '" stroke="' + ink + '" stroke-width="1.6" stroke-dasharray="5 5" opacity=".85"/>';
-  s += '<path d="M108 ' + (by - 6) + 'L116 ' + by + 'L108 ' + (by + 6) + 'Z" fill="' + ink + '"/>';
-  s += '<text x="126" y="' + (by + 4) + '" font-size="11" fill="' + ink + '" opacity=".8">生活动线</text>';
+  /* 右下：指北 + 比例尺 */
+  const nx = RW - 96, ny = by - 4;
+  s += '<line x1="' + nx + '" y1="' + ny + '" x2="' + f1(nx + 26 * .894) + '" y2="' + f1(ny - 26 * .447) + '" stroke="' + ink + '" stroke-width="1.2" opacity=".7"/>';
+  s += '<path d="M' + f1(nx + 26 * .894) + ' ' + f1(ny - 26 * .447) + 'l-9.4 2.2 3.4 4.2z" fill="' + ink + '" opacity=".8"/>';
+  s += '<text x="' + f1(nx + 34) + '" y="' + f1(ny - 22) + '" font-size="11" fill="' + ink + '" opacity=".6" font-family="Georgia,serif">N</text>';
+  const sb = 2000 * S, sx = RW - 70 - sb;
+  s += '<line x1="' + f1(sx) + '" y1="' + (by - 6) + '" x2="' + f1(sx + sb) + '" y2="' + (by - 6) + '" stroke="' + ink + '" stroke-width="1.2" opacity=".6"/>';
+  for (const i of [0, 1, 2]) s += line([sx + sb * i / 2, by - 10], [sx + sb * i / 2, by - 2], ink, 1.1, null, .6);
+  s += '<text x="' + f1(sx + sb + 8) + '" y="' + (by - 2) + '" font-size="10.5" fill="' + ink + '" opacity=".55" font-family="Georgia,serif">2 m</text>';
+  return s;
+}
 
-  s += refMinimap(RW - 150, RH - 128);
+/* 动线上的小注（收衣 / 洗烘 / 晾晒） */
+function flowTicks(list) {
+  let s = '';
+  for (const [txt, x, y, dx, dy, anchor] of list) {
+    const p = px(x, y, 0);
+    s += '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="3.6" fill="' + REF.paper + '" stroke="' + REF.ink + '" stroke-width="1.3"/>';
+    s += '<text x="' + f1(p[0] + dx) + '" y="' + f1(p[1] + dy) + '" text-anchor="' + (anchor || 'start') + '" font-size="12.5" fill="' + REF.ink + '" opacity=".8" letter-spacing="2" paint-order="stroke" stroke="' + REF.paper + '" stroke-width="3.2" stroke-linejoin="round">' + txt + '</text>';
+  }
   return s;
 }
 
@@ -1908,36 +1825,13 @@ function refSceneSVG(sc) {
   s += floorFocus();
 
   const items = [];
-  /* 真实内墙（裁到窗口内） */
+  /* 全屋真实墙体：同一套坐标，洞口、门垛、窗间墙都在，近处压矮 */
   D.WALLS.forEach(w => {
     const c = clipSeg(w[0], w[1], w[2], w[3]);
     if (!c) return;
-    const len = Math.abs(c[2] - c[0]) + Math.abs(c[3] - c[1]);
-    if (len < 260) return;
-    items.push({ d: (c[0] + c[1] + c[2] + c[3]) / 2, s: wallRef(c, 900) });
+    if (Math.abs(c[2] - c[0]) + Math.abs(c[3] - c[1]) < 120) return;
+    items.push({ d: (c[0] + c[1] + c[2] + c[3]) / 2, s: wallRef(c, wallZ(c)) });
   });
-  /* 窗口四边的剖切墙 */
-  const T = 120;
-  const edges = [
-    [FOCUS.x0, FOCUS.y0, FOCUS.x1, FOCUS.y0, 760],
-    [FOCUS.x0, FOCUS.y0, FOCUS.x0, FOCUS.y1, 760],
-    [FOCUS.x1, FOCUS.y0, FOCUS.x1, FOCUS.y1, 330],
-    [FOCUS.x0, FOCUS.y1, FOCUS.x1, FOCUS.y1, 330]
-  ];
-  for (const e of edges) {
-    const horiz = Math.abs(e[2] - e[0]) >= Math.abs(e[3] - e[1]);
-    const seg = horiz ? [e[0], e[1] - T / 2, e[2], e[3] + T / 2] : [e[0] - T / 2, e[1], e[2] + T / 2, e[3]];
-    items.push({ d: (e[0] + e[1] + e[2] + e[3]) / 2 + (horiz ? 4000 : 4100), s: wallRef(seg, e[4]) });
-  }
-  /* 边界墙上的门洞与挂画（参考图的墙面细节） */
-  const nw = [FOCUS.x0, FOCUS.y0, FOCUS.x1, FOCUS.y0];
-  items.push({ d: 2e7, s: wallFrame(nw, .12, .19) + wallFrame(nw, .76, .83) });
-  items.push({ d: 2e7 + 1, s: poly([
-    px(7000, FOCUS.y0, 0), px(7920, FOCUS.y0, 0),
-    px(7920, FOCUS.y0, 700), px(7000, FOCUS.y0, 700)
-  ], '#e9dcc4', ' stroke="' + REF.ink + '" stroke-width="1.1" stroke-opacity=".65" stroke-linejoin="round"')
-    + line(px(7000, FOCUS.y0, 700), px(7920, FOCUS.y0, 700), '#c9b391', 2, null, .8)
-    + line(px(7460, FOCUS.y0, 0), px(7460, FOCUS.y0, 690), '#c9b391', 1, null, .45) });
 
   items.push({ d: -9e5, s: doorsFocus() });
   items.push({ d: -8.9e5, s: windowsFocus() });
@@ -1947,31 +1841,34 @@ function refSceneSVG(sc) {
     items.push(furnItem(f));
   }
 
-  /* 洗衣相关的小物 */
-  /* 示意陈设：锈红单人椅 / 边柜 / 吊灯 */
-  items.push({ d: 6650 + 8800, s: loungeChairAt(6650, 8800) });
-  items.push({ d: 8900 + 8580, s: sideBoardAt(8900, 8580) });
-  items.push({ d: 3e7, s: pendantAt(7650, 8550) });
-  items.push({ d: 8600 + 9600, s: laundryBasketAt(8600, 9600) });
-  items.push({ d: 6000 + 10280, s: towelsAt(6000, 10280) });
-  items.push({ d: 7300 + 8200, s: catAt(7300, 8200) });
-  items.push({ d: 6200 + 7900, s: booksAt(6200, 7900) });
-  items.push({ d: 9250 + 11150, s: prop('pot', 9250, 11150, 0) });
-  items.push({ d: 7100 + 9100, s: prop('slipper', 7100, 9100, 20) });
+  /* 客厅地毯上的猫 */
+  items.push({ d: 7300 + 8200, s: catAt(7300, 8240) });
 
   const people = [
-    { x: 6000, y: 8800, pose: 'walk', shirt: '#fbf9f4', pants: '#3d372f', hair: '#2f2a24', shoe: '#3d372f' },
-    { x: 8200, y: 8600, pose: 'carry', shirt: '#fbf9f4', pants: '#3d372f', hair: '#2f2a24', shoe: '#3d372f' },
-    { x: 5750, y: 10370, pose: 'sit', z: 470, h: 1560, shirt: '#fbf9f4', pants: '#3d372f', hair: '#9a9188', shoe: '#3d372f' },
-    { x: 8800, y: 10600, pose: 'reach', shirt: '#fbf9f4', pants: '#3d372f', hair: '#2f2a24', shoe: '#3d372f' }
+    { x: 5000, y: 6800, pose: 'carry', bun: 1 },        // 次卧衣柜前收衣
+    { x: 5320, y: 5460, pose: 'walk' },                 // 过道
+    { x: 7880, y: 8420, pose: 'walk' },                 // 客厅
+    { x: 8520, y: 10640, pose: 'reach' }                // 阳台挂衣
   ];
-  for (const pp of people) items.push({ d: 4e7 + pp.x + pp.y, s: person(pp.x, pp.y, pp) });
+  for (const pp of people) items.push({ d: pp.x + pp.y + 70, s: person(pp.x, pp.y, pp) });
 
   items.sort((a, b) => a.d - b.d);
   for (const it of items) s += it.s;
 
-  const pts = [[5880, 8520], [6420, 8820], [7000, 9200], [7580, 9580], [8060, 9960], [8380, 10280], [8520, 10580], [8680, 10860], [8820, 11100]];
-  s += flowRef(pts);
+  /* 房间名：贴地小字 + 纸色描边，压在家具上也读得清 */
+  for (const r of D.ROOMS) {
+    if (!r.at) continue;
+    const p = px(r.at[0], r.at[1], 0);
+    s += '<text x="' + f1(p[0]) + '" y="' + f1(p[1] - 7) + '" text-anchor="middle" font-size="12.5" fill="' + REF.ink + '" opacity=".62" letter-spacing="3" paint-order="stroke" stroke="' + REF.paper + '" stroke-width="3.4" stroke-linejoin="round" font-family="Georgia,\'Noto Sans SC\',serif">' + r.name + '</text>';
+  }
+
+  /* 一条连续虚线（次卧收衣 → 过道 → 餐厅 → 客厅 → 阳台），无编号 */
+  s += flowRef(sc.pts);
+  s += flowTicks([
+    ['收衣', 4300, 7060, -26, -30, 'end'],
+    ['洗 · 烘', 8850, 10080, 30, -18, 'start'],
+    ['晾晒', 8900, 10780, 34, 32, 'start']
+  ]);
   s += refUI(sc.no);
   s += '</svg>';
 
