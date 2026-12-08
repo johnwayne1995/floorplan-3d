@@ -375,7 +375,7 @@ const NAMES_EN = {
   '55 寸电视':'55" TV', '对开门冰箱':'French-door Fridge', '柜机空调':'Floor AC', '挂机空调':'Wall AC', '洗碗机':'Dishwasher',
   '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '咖啡机':'Espresso Machine', '长书桌':'Long Desk', '办公椅':'Office Chair',
   '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '电钢琴':'Digital Piano', '琴凳':'Piano Bench', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
-  '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet', '洞洞板':'Pegboard', '水吧台':'Water Bar Cabinet',
+  '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet', '洞洞板':'Pegboard',
 };
 const nm = s => LANG === 'en' ? (NAMES_EN[s] ?? s) : LANG === 'zht' ? s2t(s) : s;
 // 静态文案：元素上写 data-en / data-en-title，中文原文首次切换时存进 dataset
@@ -498,7 +498,7 @@ const LIB = [
     ['chair','餐椅',450,480,'#cfc6b8'],['island','岛台',1800,900,'#e9e5de'],['barstool','吧椅',420,420,'#6b5d4c'],
     ['counter','橱柜台面',1600,600,'#e9e5de'],['stove','燃气灶',750,450,'#dcdcdc'],['ksink','水槽',800,450,'#e1e6ea'],
     ['fridge','冰箱',700,700,'#dfe4e8'],['cabinet','餐边柜',1600,400,'#efe6d8'],
-    ['winecab','展示酒柜',900,400,'#7d5f45'],['waterbar','水吧台',800,300,'#e2cfb4'],
+    ['winecab','展示酒柜',900,400,'#7d5f45'],
     ['wallcab','吊柜',1200,350,'#efe6d8'],['mugshelf','马克杯壁柜',600,280,'#e2cfb4']]},
   {cat:'卫浴', items:[
     ['toilet','马桶',400,700,'#ffffff'],['vanity','浴室柜',800,500,'#eef1f3'],['vanity','双盆浴室柜',1200,500,'#eef1f3'],
@@ -556,11 +556,11 @@ function defaultFurniture(){ return [
   F('bed','单人床 1.3m',4090,7930,1300,2000,270,'#e8d5b5'),
   F('dpiano','电钢琴',4500,9710,1400,350,0,'#2f3237'), F('pianostool','琴凳',4510,9490,350,350,0,'#3a3a3c'),
   F('wardrobe','衣柜',3940,6570,1700,600,0,'#efe6d8'),
-  // 主卧：床头靠外墙；西墙 + 北墙 L 形衣柜；更衣区东南角 800 窄水吧台（深 300，贴东墙、台面朝西）
+  // 主卧：床头靠外墙；西墙 + 北墙 L 形衣柜；更衣区东南角 800 梳妆台（贴东墙、台面朝西）
   // 原飘窗拆除后的南侧凹口做休闲角：单人椅 + 边几
   F('bed','双人床',1000,7950,1800,2000,270,'#c9d6df'), F('nightstand','床头柜',200,6825,450,400,270,'#e8dccb'), F('nightstand','床头柜',200,9075,450,400,270,'#e8dccb'),
   F('wardrobe','衣柜',300,5535,930,600,270,'#efe6d8'), F('wardrobe','衣柜',1000,6300,2000,600,180,'#efe6d8'),
-  F('waterbar','水吧台',2710,8917,800,300,90,'#e2cfb4'),
+  F('dresser','梳妆台',2635,8917,800,450,90,'#cbb79c'),
   F('chair','椅子',720,9630.5,450,480,255,'#cfc6b8'), F('sidetable','边几',1240,9410,500,500,0,'#d9c3a3'),
   // 阳台靠外墙一端的家政柜：收纳柜（250 宽）+ 洗烘叠放 + 挂衣区（下方放脏衣篮），顶部一排吊柜；另一侧放一株大绿植
   // 阳台西端（家政柜的另一侧）整面洞洞板，挂弹力带 / 跳绳 / 瑜伽垫 / 哑铃
@@ -577,7 +577,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v19';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v18';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -693,13 +693,6 @@ function furnSVG(t,w,d,c,ex){
     case 'cabinet': case 'shoecab': return rc(x,y,w,d,c) + ln(x,y+d,x+w,y);
     case 'dresser': return rc(x,y,w,d,c,'rx="20"') + rc(x+w*.2,y,w*.6,55,'#dfe9ee')
       + (ex && ex.stool === false ? '' : ec(0,d/2+180,160,140,shade(c,.9)));
-    case 'waterbar': {                                    // 窄水吧台（深 30 cm）：台面 + 方槽 + 鹅颈龙头，柜体分两门
-      let s = rc(x,y,w,d,c) + ln(x,y+d-34,x+w,y+d-34) + ln(x+w*.5,y,x+w*.5,y+d-34,'opacity=".45"');
-      const sw2 = Math.min(280, w*.42), sd2 = Math.max(70, d*.46), sx = x + w*.12, sy = y + d*.24;
-      s += rc(sx,sy,sw2,sd2,'#ccd1d5','rx="10"') + rc(sx+8,sy+8,sw2-16,sd2-16,'#9aa1a8','rx="6"');
-      s += `<path d="M${sx+sw2/2} ${y+22}V${sy+6}" ${ST} fill="none"/><circle cx="${sx+sw2/2}" cy="${y+22}" r="15" fill="#9aa1a8"/>`;
-      return s;
-    }
     case 'desk': case 'standdesk': {
       let s = rc(x,y,w,d,c,'rx="20"') + rc(-w*.18,y+50,w*.36,45,'#555') + rc(-w*.14,y+d*.45,w*.28,d*.28,'#f4f4f4','rx="10"');
       // 升降桌：靠右前角画一条控制面板（显示屏 + 三个记忆键）
@@ -2230,55 +2223,6 @@ function buildFurniture(f){
           }
         }
       }
-      break;
-    }
-    case 'waterbar': {                                    // 窄水吧柜（深 30 cm）：下柜 + 石台面 + 方槽鹅颈龙头 + 中部开放格 + 上部玻璃门柜
-      const h0 = .9, top1 = 2.02, t = .02, uy = 1.5, uh = top1 - uy;
-      const wm = woodM(c), cm = chrome(), ky = h0 + .03;
-      const stone = mat('#e9e6df', {roughness:.35}), rimM = mat('#ccd1d5', {metalness:.8, roughness:.25}), binM = mat('#8b9298', {metalness:.7, roughness:.4});
-      const gls = mat('#dce9ee', {transparent:true, opacity:.45, roughness:.06, metalness:.05, side:THREE.DoubleSide});
-      const glD = mat('#dae8ee', {transparent:true, opacity:.2, roughness:.03, metalness:.1, side:THREE.DoubleSide});
-      g.add(rbox(w - .07, .08, d - .07, '#2c2824', 0, 0, -.02, .004));                          // 内缩踢脚
-      g.add(box(w, h0 - .08, d, wm, 0, .08, 0));                                                // 下柜体
-      fronts(g, -w/2 + .004, .085, w - .008, h0 - .095, d/2 - .006, w > .62 ? 2 : 1, 1, wm, 'bar');
-      g.add(rbox(w + .012, .028, d + .014, stone, 0, h0, .007, .004));                           // 石台面，前缘出挑
-      // 小方槽：槽底 + 四道不锈钢槽沿
-      const sw2 = Math.min(.34, w*.44), sd2 = Math.min(.2, d*.64), sx = -w*.16, sz = -d*.05;
-      g.add(box(sw2, .006, sd2, binM, sx, h0 + .008, sz));
-      [[0, -1, sw2 + .02, .014], [0, 1, sw2 + .02, .014], [-1, 0, .014, sd2 + .02], [1, 0, .014, sd2 + .02]]
-        .forEach(([ax, az, bw2, bd2]) => g.add(box(bw2, .008, bd2, rimM, sx + ax*(sw2/2), h0 + .024, sz + az*(sd2/2))));
-      // 鹅颈龙头：底座 + 弯管 + 侧向手柄
-      const fz2 = bz + .055;
-      g.add(cyl(.024, .028, .03, cm, sx, h0 + .028, fz2, 20));
-      g.add(tube([[sx, h0 + .058, fz2], [sx, h0 + .3, fz2], [sx, h0 + .36, fz2 + .05], [sx, h0 + .33, fz2 + .13], [sx, h0 + .27, fz2 + .15]], .011, cm));
-      g.add(box(.05, .012, .012, cm, sx + .055, h0 + .042, fz2));
-      g.add(box(w - .006, top1 - .05, .012, mat(darker(c, .74)), 0, .05, bz + .006));            // 整片背板
-      // 中部开放格：玻璃水壶 + 两只杯 + 木托盘上两个茶杯
-      g.add(lathe([[0,0],[.072,0],[.082,.02],[.085,.13],[.068,.19],[.043,.21],[.043,.25]], gls, -w*.3, ky, .02, 32));
-      g.add(cyl(.043, .043, .012, mat('#cfd6d9', {roughness:.3}), -w*.3, ky + .25, .02, 20));
-      g.add(cyl(.04, .034, .1, mat('#f3efe7', {roughness:.3}), w*.02, ky, .04, 20));
-      g.add(cyl(.04, .034, .1, mat('#c8d5d9', {roughness:.3}), w*.11, ky, .04, 20));
-      g.add(rbox(.26, .018, .16, woodM('#c9a97f'), w*.3, ky, .02, .01));
-      [0, 1].forEach(k => g.add(cyl(.043, .036, .085, mat(k ? '#eee9df' : '#e6dccd', {roughness:.28}), w*.3 - .055 + k*.11, ky + .018, .02, 20)));
-      // 上部玻璃门吊柜：框体 + 搁板 + 两扇玻璃门 + 内置茶罐与杯子
-      g.add(box(w, t, d, wm, 0, uy, 0), box(w, t, d, wm, 0, top1 - t, 0));                       // 顶底板
-      [-1, 1].forEach(s => g.add(box(t, uh - 2*t, d, wm, s*(w/2 - t/2), uy + t, 0)));             // 侧板
-      g.add(box(w - 2*t, .014, d - .03, wm, 0, uy + .29, 0));                                     // 活动搁板
-      const gw = (w - 2*t)/2, gh = uh - 2*t - .014, gy = uy + t + .007, fzz = d/2 - .012;
-      for (let k = 0; k < 2; k++){
-        const cx2 = -w/2 + t + gw*(k + .5), gww = gw - .008;
-        g.add(box(gww, gh, .005, glD, cx2, gy, fzz));
-        g.add(box(gww, .011, .009, hwMat(), cx2, gy, fzz), box(gww, .011, .009, hwMat(), cx2, gy + gh - .011, fzz));
-        g.add(box(.009, gh, .009, hwMat(), cx2 - gww/2, gy, fzz), box(.009, gh, .009, hwMat(), cx2 + gww/2, gy, fzz));
-        g.add(box(.011, .2, .011, hwMat(), cx2 + (k ? -1 : 1)*(gww/2 - .05), gy + gh*.5 - .1, fzz + .006));
-      }
-      const cupC = ['#f4f1ea', '#c9695a', '#6f8f8a', '#e6c14f'];
-      [[0, .02, .12], [1, .302, .085]].forEach(([row, dy, ch]) => {
-        for (let i = 0; i < 4; i++){
-          const mx = -w/2 + .07 + (w - .14)*(i + .5)/4;
-          g.add(cyl(.038, .038, ch, mat(cupC[(i + row*2) % 4], {roughness:.33}), mx, uy + dy, d*.06, 18));
-        }
-      });
       break;
     }
     case 'toilet': {
