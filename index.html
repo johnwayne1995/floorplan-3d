@@ -537,7 +537,10 @@ function defaultFurniture(){ return [
   // 书房：靠窗的 1.4 m 升降桌沿西墙横放，东墙单人沙发阅读位，南墙一组开放衣柜储物
   F('standdesk','升降桌 1.4m',1970,1967,1400,700,270,'#cbb79a'),
   F('officechair','办公椅',2660,1967,620,620,90,'#4a4f55'),
-  F('armchair','单人沙发',3495,2950,850,850,90,'#c9a98a'),
+  // 书桌背后（东墙）整墙书柜，与书桌 1400 同宽对齐；东墙上 420×200 承重墙垛（y1667–1867）处让开，分上下两段
+  F('bookshelf','书柜',3745,1467,400,350,90,'#e2cfb4'), F('bookshelf','书柜',3745,2267,800,350,90,'#e2cfb4'),
+  // 单人沙发往书房门一侧靠（门扇内开扫掠到 y3967，沙发靠门一端留 142）
+  F('armchair','单人沙发',3495,3400,850,850,90,'#c9a98a'),
   F('opencloset','开放式衣柜',2285,4667,1330,600,180,'#e2cfb4'),
   // 主卫
   F('shower','淋浴房',950,2062,1100,1590,0,'#e4edf2'), F('toilet','马桶',350,3300,400,700,270,'#ffffff'), F('vanity','浴室柜',250,4200,900,500,270,'#eef1f3'),
@@ -546,8 +549,8 @@ function defaultFurniture(){ return [
   F('winecab','展示酒柜',9060,5150,900,400,90,'#7d5f45'),
   F('chair','餐椅',7535,4300,400,393,0,'#cfc6b8'), F('chair','餐椅',6585,4300,400,393,0,'#cfc6b8'),
   F('chair','餐椅',7540,5050,400,393,180,'#cfc6b8'), F('chair','餐椅',6590,5040,400,393,180,'#cfc6b8'),
-  // 客厅：转角沙发靠次卧隔墙，电视柜靠外墙
-  F('rug','地毯',7750,7700,2400,1700,270,'#d9cbb8'), F('cornersofa','转角沙发',6810,7800,2700,1500,270,'#b7c4b0'), F('coffeetable','茶几',7700,7600,1200,600,270,'#e8dccb'),
+  // 客厅：双人沙发靠次卧隔墙（1.7 m，居中于地毯），电视柜靠外墙
+  F('rug','地毯',7750,7700,2400,1700,270,'#d9cbb8'), F('sofa','双人沙发',6500,7700,1700,880,270,'#b7c4b0'), F('coffeetable','茶几',7700,7600,1200,600,270,'#e8dccb'),
   F('tvstand','电视柜',9060,7800,2200,400,90,'#e2cfb4'),
   // 次卧：1.3 m 单人床靠西墙；南窗下 1.4 m 电钢琴，琴凳推进键盘下方
   F('bed','单人床 1.3m',4090,7930,1300,2000,270,'#e8d5b5'),
@@ -574,7 +577,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v17';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v18';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
