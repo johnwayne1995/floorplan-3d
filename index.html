@@ -359,7 +359,7 @@ const NAMES_EN = {
   '主卧飘窗':'Master Bay Window', '子女房飘窗':"Children's Bay Window",
   '玄关':'Foyer', '书房':'Study', '次卧':'Bedroom 2', '阳台':'Balcony', '内嵌冰箱':'Built-in Fridge',
   '洗烘叠放':'Stacked Washer-Dryer', '挂衣区':'Hanging Rail', '脏衣篮':'Laundry Hamper', '吊柜':'Wall Cabinet', '马克杯壁柜':'Mug Shelf',
-  '开放式衣柜':'Open Closet', '沙发床':'Sofa Bed', '收纳柜':'Utility Cabinet',
+  '开放式衣柜':'Open Closet', '沙发床':'Sofa Bed', '收纳柜':'Utility Cabinet', '扫地机器人':'Robot Vacuum',
   '橡木地板':'Oak Flooring', '胡桃木地板':'Walnut Flooring', '800 地砖':'800 Tile', '600 地砖':'600 Tile', '大理石':'Marble',
   '300 防滑砖':'300 Anti-slip Tile', '水磨石':'Terrazzo', '满铺地毯':'Wall-to-wall Carpet',
   '卧室':'Bedroom', '餐厨':'Dining & Kitchen', '卫浴':'Bathroom', '家电':'Appliances', '书房 · 休闲':'Study & Leisure',
@@ -504,12 +504,13 @@ const LIB = [
     ['toilet','马桶',400,700,'#ffffff'],['vanity','浴室柜',800,500,'#eef1f3'],['vanity','双盆浴室柜',1200,500,'#eef1f3'],
     ['shower','淋浴房',900,900,'#e4edf2'],['bathtub','浴缸',1600,750,'#eef3f6'],['washer','洗衣机',600,600,'#e6ebee'],
     ['waterheater','电热水器',800,450,'#f4f4f2'],['cabinet','储物柜',1000,400,'#efe6d8'],
-    ['washtower','洗烘叠放',600,600,'#e6ebee'],['hangrail','挂衣区',900,550,'#d9c3a3'],['hamper','脏衣篮',400,400,'#d8c7a8']]},
+    ['washtower','洗烘叠放',600,600,'#e6ebee'],['hangrail','挂衣区',900,550,'#d9c3a3'],['hamper','脏衣篮',200,400,'#d8c7a8']]},
   {cat:'家电', items:[
     ['tv','65 寸电视',1450,80,'#1d1d1f'],['tv','55 寸电视',1230,80,'#1d1d1f'],['fridge','对开门冰箱',910,700,'#c9ced3'],
     ['aircon','柜机空调',500,380,'#f6f7f8'],['acwall','挂机空调',900,250,'#f6f7f8'],['dishwasher','洗碗机',600,600,'#c9ced3'],
     ['coffeemaker','咖啡机',340,380,'#33363a'],
-    ['ovencol','蒸烤箱高柜',600,600,'#efe6d8'],['dryer','烘干机',600,600,'#e6ebee'],['purifier','空气净化器',400,300,'#f4f4f2']]},
+    ['ovencol','蒸烤箱高柜',600,600,'#efe6d8'],['dryer','烘干机',600,600,'#e6ebee'],['purifier','空气净化器',400,300,'#f4f4f2'],
+    ['robotvac','扫地机器人',400,400,'#dfe4e5']]},
   {cat:'书房 · 休闲', items:[
     ['desk','长书桌',1600,700,'#d8c2a2'],['standdesk','升降桌 1.4m',1400,700,'#cbb79a'],['officechair','办公椅',620,620,'#4a4f55'],['bookshelf','大书架',1600,350,'#e2cfb4'],
     ['piano','立式钢琴',1500,600,'#1f1d1b'],['dpiano','电钢琴',1400,350,'#2f3237'],['pianostool','琴凳',350,350,'#3a3a3c'],
@@ -563,7 +564,7 @@ function defaultFurniture(){ return [
   F('wardrobe','衣柜',300,5535,930,600,270,'#efe6d8'), F('wardrobe','衣柜',1000,6300,2000,600,180,'#efe6d8'),
   F('dresser','梳妆台',2635,8917,800,450,90,'#cbb79c'),
   F('chair','椅子',720,9630.5,450,480,255,'#cfc6b8'), F('sidetable','边几',1240,9410,500,500,0,'#d9c3a3'),
-  // 阳台靠外墙一端的家政柜：收纳柜（250 宽）+ 洗烘叠放 + 挂衣区（下方放脏衣篮），顶部一排吊柜；另一侧放一株大绿植
+  // 阳台靠外墙一端的家政柜：收纳柜（250 宽）+ 洗烘叠放 + 挂衣区（下方竖放脏衣篮，东侧靠墙藏扫地机器人），顶部一排吊柜；另一侧放一株大绿植
   // 阳台西端（家政柜的另一侧）整面洞洞板，挂弹力带 / 跳绳 / 瑜伽垫 / 哑铃；板底抬到 0.5 m
   // 洞洞板沿西墙一路铺到西北转角，再折 90° 包上转角处的北墙墙面（L 形连续）
   F('pegboard','洞洞板',5500,10295,1350,80,270,'#cbb192',{y0:.5,h:1.8}),
@@ -574,7 +575,8 @@ function defaultFurniture(){ return [
   F('hangingplant','垂吊蕨类',5690,10070,600,300,270,'#6b8f5e',{y0:1.3,h:1.05}),
   F('wardrobe','收纳柜',8960,9745,250,600,90,'#efe6d8',{h:1.83}),
   F('washtower','洗烘叠放',8960,10170,600,600,90,'#e6ebee'), F('hangrail','挂衣区',8985,10795,650,550,90,'#d9c3a3'),
-  F('hamper','脏衣篮',9040,10635,300,400,90,'#d8c7a8'), F('hamper','脏衣篮',9040,10955,300,400,90,'#d8c7a8'),
+  F('hamper','脏衣篮',8760,10700,200,400,180,'#d8c7a8',{h:.7}),             // 20×40、高 70；再旋转 90° 竖放，给东侧腾出贴墙位
+  F('robotvac','扫地机器人',9060,10700,400,400,0,'#dfe4e5'),                // 篮子东侧贴东墙(x=9260)，出口朝南，正南无遮挡
   F('wallcab','吊柜',8960,10370,1500,600,90,'#efe6d8',{y0:1.85}),
   F('plant','大绿植',8310,9967,700,700,0,'#9dbb8c'),
 ];}
@@ -584,7 +586,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v20';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v23';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -804,6 +806,14 @@ function furnSVG(t,w,d,c,ex){
     }
     case 'washtower': return rc(x,y,w,d,c,'rx="30"') + rc(x,y,w,d*.14,shade(c,.9)) + `<circle cy="${d*.06}" r="${m*.36}" fill="#fff" ${ST}/><circle cy="${d*.06}" r="${m*.27}" fill="#e9dccb" ${ST}/><circle cy="${d*.06}" r="${m*.17}" fill="#cfdde4" ${ST}/>`;
     case 'hamper': return rc(x,y,w,d,c,`rx="${m*.2}"`) + rc(x+m*.12,y+m*.12,w-m*.24,d-m*.24,shade(c,.86),`rx="${m*.12}" ${DASH}`);
+    case 'robotvac': {                                    // 基站(北) + 圆盘本体(南)，出口朝南(+y)
+      const r = Math.min(w, d) * .3;
+      return rc(x + w*.09, y, w*.82, d*.4, c, `rx="${m*.07}"`)
+        + rc(x + w*.16, y + m*.06, w*.68, d*.4 - m*.12, shade(c, .9), `rx="${m*.04}" ${DASH}`)
+        + rc(-w*.13, y + d*.37, w*.26, d*.05, shade(c, .55), 'rx="3"')
+        + ec(0, d*.18, r, r, shade(c, 1.05)) + ec(0, d*.18, r*.4, r*.4, '#99a5a9')
+        + pa(`M${-w*.08} ${d*.1}L0 ${d*.22}L${w*.08} ${d*.1}`);
+    }
     case 'barstool': return `<circle r="${m/2}" fill="${c}" ${ST}/><circle r="${m*.3}" fill="${shade(c,1.15)}" ${ST}/>`;
     case 'waterheater': return rc(x,y,w,d,c,`rx="${d/2}" ${DASH}`) + ln(x+w*.2,0,x+w*.8,0,DASH);
     case 'tv': return rc(x,y,w,d,c,'rx="10"') + rc(x+w*.3,y+d,w*.4,Math.min(40,d),'#666');
@@ -846,7 +856,7 @@ function furnSVG(t,w,d,c,ex){
 }
 
 /* ======================= 渲染 ======================= */
-const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant'];
+const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac'];
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
@@ -2680,10 +2690,22 @@ function buildFurniture(f){
       [-1, 1].forEach(s => g.add(box(.01, .05, .01, blackMetal(), s*w*.42, y0 + hh - .014, bz + .05)));
       break;
     }
-    case 'hamper': {
-      const hm = mat(c, {roughness:.9});
-      g.add(rbox(w - .04, .5, d - .04, hm, 0, 0, 0, .05), rbox(w - .1, .02, d - .1, darker(c, .55), 0, .49, 0, .008));
-      g.add(blob((w - .14)/2, .06, (d - .14)/2, fabric('#f4f1ea'), 0, .5, 0, 16));
+    case 'hamper': {                                      // 20×40 cm、高 70 cm；可用 F() 的 {h} 覆盖
+      const hm = mat(c, {roughness:.9}), hh = f.h ?? .7;
+      g.add(rbox(w - .04, hh, d - .04, hm, 0, 0, 0, .05), rbox(w - .1, .02, d - .1, darker(c, .55), 0, hh - .01, 0, .008));
+      g.add(blob((w - .14)/2, .06, (d - .14)/2, fabric('#f4f1ea'), 0, hh, 0, 16));
+      break;
+    }
+    case 'robotvac': {                                    // 基站 + 圆盘本体；出口朝局部 +z（南）
+      const bm = mat(c, {roughness:.5}), dk = mat('#41484b', {roughness:.6});
+      const bw = w * .82, bd = d * .4, bzc = bz + bd / 2;
+      g.add(rbox(bw, .3, bd, bm, 0, 0, bzc, .025));                                    // 基站（靠北）
+      g.add(box(bw * .34, .085, .012, dk, 0, .04, bzc + bd/2 + .008));                // 南面出口（深色开口）
+      g.add(box(bw * .12, .018, .008, screenMat('#6fb0a8'), bw * .3, .22, bzc + bd/2 + .009)); // 指示灯
+      const rr = Math.min(w, d) * .3, rz = d/2 - rr;
+      g.add(cyl(rr, rr, .085, mat('#ecefee', {roughness:.35}), 0, .004, rz, 32));     // 圆盘本体
+      g.add(cyl(rr * .6, rr * .6, .012, mat('#c6cfd0', {roughness:.4}), 0, .09, rz, 32));
+      g.add(cyl(rr * .16, rr * .16, .032, dk, 0, .1, rz, 20));                        // 激光雷达小塔
       break;
     }
     default: g.add(box(w, .8, d, c));
