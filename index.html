@@ -514,7 +514,8 @@ const LIB = [
     ['desk','长书桌',1600,700,'#d8c2a2'],['standdesk','升降桌 1.4m',1400,700,'#cbb79a'],['officechair','办公椅',620,620,'#4a4f55'],['bookshelf','大书架',1600,350,'#e2cfb4'],
     ['piano','立式钢琴',1500,600,'#1f1d1b'],['dpiano','电钢琴',1400,350,'#2f3237'],['pianostool','琴凳',350,350,'#3a3a3c'],
     ['treadmill','跑步机',800,1800,'#3a3a3c'],['armchair','阅读椅',750,800,'#c9a98a'],
-    ['pegboard','洞洞板',1200,80,'#cbb192'],['bayseat','飘窗座位',1200,500,'#efe6d8'],['aquarium','鱼缸',600,300,'#d7e6ec']]},
+    ['pegboard','洞洞板',1200,80,'#cbb192'],['bayseat','飘窗座位',1200,500,'#efe6d8'],['aquarium','鱼缸',600,300,'#d7e6ec'],
+    ['hangingplant','垂吊蕨类',600,300,'#6b8f5e']]},
 ];
 const typeColor = t => { for (const c of LIB) for (const i of c.items) if (i[0]===t) return i[4]; return '#eee'; };
 
@@ -564,10 +565,13 @@ function defaultFurniture(){ return [
   F('chair','椅子',720,9630.5,450,480,255,'#cfc6b8'), F('sidetable','边几',1240,9410,500,500,0,'#d9c3a3'),
   // 阳台靠外墙一端的家政柜：收纳柜（250 宽）+ 洗烘叠放 + 挂衣区（下方放脏衣篮），顶部一排吊柜；另一侧放一株大绿植
   // 阳台西端（家政柜的另一侧）整面洞洞板，挂弹力带 / 跳绳 / 瑜伽垫 / 哑铃；板底抬到 0.5 m
-  // 下方一排 1200 长飘窗座位（前脸三只抽屉），座位北段台面上放 600 鱼缸（前移 80 让开板厚）
-  F('pegboard','洞洞板',5500,10370,1200,80,270,'#cbb192',{y0:.5,h:1.8}),
+  // 洞洞板沿西墙一路铺到西北转角，再折 90° 包上转角处的北墙墙面（L 形连续）
+  F('pegboard','洞洞板',5500,10295,1350,80,270,'#cbb192',{y0:.5,h:1.8}),
+  F('pegboard','洞洞板转角',5760,9657,600,80,0,'#cbb192',{y0:.5,h:1.8}),
   F('bayseat','飘窗座位',5710,10370,1200,500,270,'#efe6d8'),
   F('aquarium','鱼缸',5690,10070,600,300,270,'#d7e6ec',{y0:.49,h:.36}),
+  // 鱼缸正上方：吊轨 + 三只吊盆（两侧垂吊绿萝/吊兰，中间蕨类），藤叶垂到缸顶上方留空
+  F('hangingplant','垂吊蕨类',5690,10070,600,300,270,'#6b8f5e',{y0:1.3,h:1.05}),
   F('wardrobe','收纳柜',8960,9745,250,600,90,'#efe6d8',{h:1.83}),
   F('washtower','洗烘叠放',8960,10170,600,600,90,'#e6ebee'), F('hangrail','挂衣区',8985,10795,650,550,90,'#d9c3a3'),
   F('hamper','脏衣篮',9040,10635,300,400,90,'#d8c7a8'), F('hamper','脏衣篮',9040,10955,300,400,90,'#d8c7a8'),
@@ -580,7 +584,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v19';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v20';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -764,6 +768,20 @@ function furnSVG(t,w,d,c,ex){
       }
       return s;
     }
+    case 'hangingplant': {                                // 高处吊盆：虚线投影 + 叶簇，不遮挡下方鱼缸的点击
+      // 透明粗描边承担点选，叶片本身不接收事件
+      let s = `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="none" stroke="transparent" stroke-width="90" pointer-events="stroke"/>`;
+      const r = Math.min(d * .26, w * .11);
+      [-w * .3, 0, w * .3].forEach((cx, i) => {
+        s += `<circle cx="${cx}" cy="0" r="${r}" fill="none" ${ST} ${DASH} opacity=".5" pointer-events="none"/>`;
+        for (let k = 0; k < 6; k++) {
+          const a = k * Math.PI / 3 + i * .3, ex = cx + Math.cos(a) * r * .5, ey = Math.sin(a) * r * .5;
+          s += `<ellipse cx="${ex}" cy="${ey}" rx="${r * .26}" ry="${r * .13}" transform="rotate(${a * 180 / Math.PI} ${ex} ${ey})" fill="${shade(c, 1.08 + (k % 3) * .06)}" opacity=".5" pointer-events="none"/>`;
+        }
+        s += `<circle cx="${cx}" cy="0" r="${r * .12}" fill="#8a6a4a" opacity=".55" pointer-events="none"/>`;
+      });
+      return s;
+    }
     case 'bayseat': {                                     // 飘窗座位：座箱 + 坐垫 + 两个靠枕
       let s = rc(x, y, w, d, c, 'rx="10"') + rc(x + 34, y + 26, w - 68, d - 52, shade(c, 1.03), 'rx="26"');
       const pw = Math.min(260, w*.24), pd = Math.min(170, d*.42);
@@ -828,7 +846,7 @@ function furnSVG(t,w,d,c,ex){
 }
 
 /* ======================= 渲染 ======================= */
-const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf'];
+const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant'];
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
@@ -840,7 +858,9 @@ function renderRooms(){
 function renderFurn(){
   const g = $('#gFurn');
   g.setAttribute('display', ui.layers.furn ? 'inline' : 'none');
-  g.innerHTML = state.furniture.map(f => {
+  // 洞洞板贴墙、吊盆挂高处：2D 俯视时按真实前后关系画在最上层，免得被座位 / 鱼缸盖住
+  const z = f => f.type === 'pegboard' || f.type === 'hangingplant' ? 1 : 0;
+  g.innerHTML = [...state.furniture].sort((a, b) => z(a) - z(b)).map(f => {
     const fs = Math.max(80, Math.min(170, Math.min(f.w,f.d)*.2));
     const label = Math.min(f.w,f.d) >= 380 && !NOLABEL.includes(f.type)
       ? `<text transform="rotate(${-f.rot})" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#4a443c" opacity=".8" pointer-events="none">${esc(nm(f.name))}</text>` : '';
@@ -2556,20 +2576,69 @@ function buildFurniture(f){
       const fm = new THREE.MeshStandardMaterial({map:tx, roughness:.75});
       g.add(box(w, hh, t, [pm, pm, pm, pm, fm, pm], 0, y0, bz + t/2));
       const hm = metal(), bk = blackMetal();
-      const hang = (px, R, py, col, ry) => {              // 挂在钩上的环（弹力带 / 跳绳）
-        const o = new THREE.Mesh(new THREE.TorusGeometry(R, .008, 8, 32), mat(col, {roughness:.55}));
-        o.scale.y = ry; o.position.set(px, py, fz + .04); return sh(o);
+      // 挂件按板宽自适应：西墙长板与转角短板共用一套器材，不会挂到板外
+      const k = Math.max(.5, Math.min(1.15, w / 1.2)), X = u => u * k, S = v => v * k;
+      const hang = (px, rr, py, col, ry) => {              // 挂在钩上的环（弹力带 / 跳绳）
+        const o = new THREE.Mesh(new THREE.TorusGeometry(Math.max(.035, S(rr)), .006, 8, 32), mat(col, {roughness:.55}));
+        o.scale.y = ry; o.position.set(X(px), py, fz + .04); return sh(o);
       };
-      [-.48, -.3, -.08, .16, .45].forEach(px => g.add(rod([px, 1.78 + dy, fz], [px, 1.78 + dy, fz + .05], .006, hm, .004)));
+      [-.48, -.3, -.08, .16, .45].forEach(px => g.add(rod([X(px), 1.78 + dy, fz], [X(px), 1.78 + dy, fz + .05], .006, hm, .004)));
       g.add(hang(-.48, .09, 1.69 + dy, '#c9695a', 1), hang(-.3, .085, 1.66 + dy, '#5f6b62', .92));      // 弹力带 ×2
-      [-.14, -.02].forEach(px => g.add(box(.022, .12, .022, bk, px, 1.66 + dy, fz + .022)));        // 跳绳握柄
+      [-.14, -.02].forEach(px => g.add(box(.022, S(.12), .022, bk, X(px), 1.66 + dy, fz + .022)));   // 跳绳握柄
       g.add(hang(-.08, .1, 1.53 + dy, '#6f8f8a', 1));                                              // 跳绳绳圈
-      const mroll = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .34, 24), mat('#8fa3b5', {roughness:.9}));
-      mroll.rotation.z = Math.PI/2; mroll.position.set(.16, 1.2 + dy, fz + .09); g.add(sh(mroll));   // 瑜伽垫（卷起）
-      g.add(box(.26, .022, .18, pm, .45, .56 + dy, bz + .09));                                     // 哑铃托板
+      const mroll = new THREE.Mesh(new THREE.CylinderGeometry(.085 * k, .085 * k, .34 * k, 24), mat('#8fa3b5', {roughness:.9}));
+      mroll.rotation.z = Math.PI/2; mroll.position.set(X(.16), 1.2 + dy, fz + .09); g.add(sh(mroll));   // 瑜伽垫（卷起）
+      g.add(box(S(.26), .022, S(.18), pm, X(.45), .56 + dy, bz + .09));                               // 哑铃托板
       [0, 1].forEach(i => { const zz = bz + .075 + i*.085;
-        g.add(rod([.35, .62 + dy, zz], [.55, .62 + dy, zz], .012, bk));
-        [-1, 1].forEach(s => g.add(rod([.45 + s*.075 - .028, .62 + dy, zz], [.45 + s*.075 + .028, .62 + dy, zz], .04, bk)));
+        g.add(rod([X(.35), .62 + dy, zz], [X(.55), .62 + dy, zz], .012, bk));
+        [-1, 1].forEach(sg => g.add(rod([X(.45) + sg*S(.075) - S(.028), .62 + dy, zz], [X(.45) + sg*S(.075) + S(.028), .62 + dy, zz], .04, bk)));
+      });
+      break;
+    }
+    case 'hangingplant': {                                 // 鱼缸上方：吊轨 + 3 只吊盆（两侧垂吊、中间蕨类）
+      const base = f.y0 ?? 1.25, hh = f.h ?? 1.0, top = base + hh, potY = base + .46, railZ = bz + .075;
+      const green = ['#4e7a45', '#639654', '#7faa63', '#3f6b3f', '#8eb573'].map(gc => mat(gc, {roughness:.72, side:THREE.DoubleSide}));
+      const stem = mat('#5a7f47', {roughness:.8}), potM = mat('#cdb089', {roughness:.88}), soil = mat('#4a3a2c', {roughness:1});
+      // 顶部吊轨挂在洞洞板顶沿，两端细吊杆
+      g.add(box(w * .92, .022, .022, metal(), 0, top, railZ));
+      [-1, 1].forEach(s => g.add(rod([s * w * .44, top, railZ], [s * w * .44, top + .12, railZ], .006, metal())));
+      [-w * .3, 0, w * .3].forEach((px, i) => {
+        const pz = (i === 1 ? .02 : -.01) + (i % 2 ? .015 : 0);
+        [-1, 0, 1].forEach(k => g.add(rod([px + k * .055, top, railZ], [px + k * .012, potY + .13, pz], .0035, '#9c8a72', .0025)));
+        g.add(lathe([[0, 0], [.062, 0], [.068, .015], [.092, .125], [.096, .135], [.086, .135], [.082, .12], [0, .12]], potM, px, potY, pz, 28),
+          cyl(.082, .082, .006, soil, px, potY + .128, pz, 24));
+        if (i === 1) {
+          // 中间：蕨类，羽状叶从盆心放射
+          for (let k = 0; k < 16; k++) {
+            const a = k * 2.399, len = .17 + R() * .11, p = new THREE.Group();
+            p.position.set(px, potY + .15, pz); p.rotation.set(0, -a, .28 + R() * .55, 'YXZ');
+            p.add(rod([0, 0, 0], [len, 0, 0], .0035, stem));
+            for (let j = 1; j <= 5; j++) for (const sg of [-1, 1]) {
+              const lf = blob(len * .13, .004, len * .055, green[(k + j) % green.length], len * j / 6, 0, sg * len * .055, 12);
+              lf.rotation.y = sg * .35; p.add(lf);
+            }
+            g.add(p);
+          }
+        } else {
+          // 两侧：绿萝 / 吊兰式垂吊藤蔓，叶尖垂到缸顶上方留空
+          for (let t = 0; t < 6; t++) {
+            const a = t * Math.PI / 3 + i * .5, dx = Math.cos(a) * (.1 + R() * .05), dz = Math.sin(a) * .07;
+            const drop = base + .04 + R() * .16;
+            const pts = [[px, potY + .14, pz], [px + dx * .35, potY + .08, pz + dz * .3],
+              [px + dx, potY - .1, pz + dz * .6], [px + dx * 1.25, (potY + drop) / 2, pz + dz],
+              [px + dx * 1.05, drop, pz + dz * 1.25]];
+            g.add(tube(pts, .0038, stem, 24));
+            for (let j = 1; j <= 4; j++) {
+              const q = pts[Math.min(j, 4)];
+              g.add(rot(blob(.036, .009, .019, green[(t + j) % green.length], q[0] + (j % 2 ? .012 : -.012), q[1] - .012, q[2], 12), 0, .4 * j, j % 2 ? .5 : -.5));
+            }
+          }
+          for (let k = 0; k < 7; k++) {                     // 盆口一小簇短叶
+            const a = k * .9, p = new THREE.Group();
+            p.position.set(px, potY + .14, pz); p.rotation.set(0, -a, .5 + R() * .4, 'YXZ');
+            p.add(blob(.07, .008, .026, green[k % green.length], .06, 0, 0, 12)); g.add(p);
+          }
+        }
       });
       break;
     }

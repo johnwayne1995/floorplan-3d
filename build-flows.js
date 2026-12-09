@@ -64,7 +64,7 @@ const REF = {
     fridge:'#f5f3ec', washtower:'#f1f0e9', toilet:'#faf8f2', vanity:'#f2eee5',
     shower:'#dbe6df', rug:'#dcc7a8', plant:'#8b9e78', aquarium:'#dbe6df', pegboard:'#d9c2a0',
     bayseat:'#e0d1b8', hangrail:'#caa57b', hamper:'#dac8aa', wallcab:'#f1ede4',
-    mugshelf:'#d9c2a0', coffeemaker:'#837e74', dpiano:'#544f49'
+    mugshelf:'#d9c2a0', coffeemaker:'#837e74', dpiano:'#544f49', hangingplant:'#8b9e78'
   },
   floorMap: { wood:'#c29874', walnut:'#c29874', tile800:'#c29874', tile600:'#c29874', antislip:'#c29874', marble:'#c29874' },
   wallMap: { b:'#faf8f2', e:'#faf8f2', n:'#faf8f2', low:'#faf8f2' }
@@ -410,6 +410,7 @@ const FH = {
   shower: 1900, bathtub: 560, rug: 16, plant: 1250, aquarium: 850, pegboard: 1800,
   bayseat: 470, baycushion: 200, hangrail: 1700, hamper: 520, wallcab: 700,
   mugshelf: 700, coffeemaker: 340, dpiano: 780, piano: 1150, tv: 700, floorlamp: 1550,
+  hangingplant: 1050,
 };
 const FC = {
   bed: '#c9b391', sofa: '#a6b09f', armchair: '#b9a085', chair: '#b4a084', pianostool: '#5f584d',
@@ -421,7 +422,7 @@ const FC = {
   fridge: '#e9e8e3', washtower: '#e4e9e7', toilet: '#f8f6f1', vanity: '#f1eee6',
   shower: '#d3e4ea', rug: '#d9c7ab', plant: '#8fae7c', aquarium: '#cfe4e9', pegboard: '#d0b088',
   bayseat: '#d7c6a8', hangrail: '#cbb08a', hamper: '#cdb794', wallcab: '#e0d1b8',
-  mugshelf: '#dcc5a4', coffeemaker: '#8e8b84', dpiano: '#4f4c47',
+  mugshelf: '#dcc5a4', coffeemaker: '#8e8b84', dpiano: '#4f4c47', hangingplant: '#7fa06a',
 };
 const BG = '#f7f1e4'; // 柜内底色
 
