@@ -594,7 +594,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v31';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v32';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -766,11 +766,12 @@ function furnSVG(t,w,d,c,ex,f){
         s += ln(x+w*t, fy-2, x+w*(t+.045), fy-2, `stroke="${cc}" stroke-width="5" stroke-linecap="round" pointer-events="none"`));
       [[.17,'#e8796b'],[.33,'#f0b429'],[.49,'#b07fc4'],[.65,'#5b9bd5'],[.81,'#62a862']].forEach(([t,cc]) =>
         s += `<circle cx="${x+w*t}" cy="${fy+6}" r="${Math.min(15,d*.55)}" fill="${cc}" opacity=".92" pointer-events="none"/>`);
-      // 磁吸篮筐：从板面向房间内凸出（俯视矩形 + 前沿）
-      const bx = -w*.28, bw = 340, bd = 160;
-      s += rc(bx-bw/2, fy, bw, bd, '#d9c3a3', 'rx="12" stroke="#b08f66" stroke-width="1.5" pointer-events="none"');
-      s += ln(bx-bw/2+8, fy+bd*.42, bx+bw/2-8, fy+bd*.42, 'stroke="#b08f66" pointer-events="none"');
-      s += ln(bx-bw/2, fy+bd, bx+bw/2, fy+bd, 'stroke="#b08f66" stroke-width="2" pointer-events="none"');
+      // 磁吸网篮：挂在靠窗一端，从板面向房间内凸出（俯视用网格线画出镂空铁丝篮）
+      const bx = w*.32, bw = 340, bd = 160, x0 = bx-bw/2;
+      s += rc(x0, fy, bw, bd, '#e8edf0', 'rx="10" stroke="#9aa6ab" stroke-width="1.5" pointer-events="none"');
+      for(let k=1;k<4;k++) s += ln(x0+bw*k/4, fy+3, x0+bw*k/4, fy+bd-3, 'stroke="#9aa6ab" opacity=".75" pointer-events="none"');
+      s += ln(x0+3, fy+bd*.5, x0+bw-3, fy+bd*.5, 'stroke="#9aa6ab" opacity=".75" pointer-events="none"');
+      s += ln(x0, fy+bd, x0+bw, fy+bd, 'stroke="#7d8b91" stroke-width="2" pointer-events="none"');
       return s;
     }
     case 'microwave': {                                   // 微波炉：左侧玻璃门 + 右侧控制面板
@@ -2365,15 +2366,26 @@ function buildFurniture(f){
       });
       g.add(rbox(.2,.06,.03, mat('#f6f8f9',{roughness:.5}), w*.1,.72,fz+.018, .012));      // 白板擦
       [w*.24,w*.28].forEach((px,i)=>g.add(rod([px,.72,fz+.02],[px+.05,.72,fz+.02], .006, mat(i?'#c0392b':'#2f3237',{roughness:.4})))); // 磁吸笔
-      // 磁吸篮筐：挂在板面下部，铁丝网篮（底板 + 前后左右围板 + 上沿），里面插两支笔
-      const bx=-w*.28, by=.5, bw=.34, bh=.2, bd=.16, wire=mat('#b9a07a',{roughness:.45, metalness:.35});
-      g.add(box(bw,.012,bd, wire, bx,by,fz+bd/2+.01));                                    // 底板
-      g.add(box(bw,bh,.008, wire, bx,by+bh/2,fz+bd+.01));                                  // 前挡板
-      g.add(box(bw,bh,.008, wire, bx,by+bh/2,fz+.008));                                    // 后挡板（贴板）
-      g.add(box(.008,bh,bd, wire, bx-bw/2,by+bh/2,fz+bd/2+.01));                           // 左侧
-      g.add(box(.008,bh,bd, wire, bx+bw/2,by+bh/2,fz+bd/2+.01));                           // 右侧
-      g.add(box(bw,.01,.012, wire, bx,by+bh,fz+bd+.01));                                   // 前上沿
-      [0,1].forEach(i=>g.add(rod([bx-.06+i*.08,by+.02,fz+bd*.6],[bx-.03+i*.08,by+.24,fz+bd*.5], .006, mat(i?'#c0392b':'#2f6fa8',{roughness:.4})))); // 篮内笔
+      // 磁吸网篮：挂在靠窗一端，镂空铁丝网格（底 / 四壁 / 上沿），内插两支笔
+      const bx=w*.32, by=.5, bw=.34, bh=.2, bd=.16;
+      const wire=mat('#aeb9be',{roughness:.34, metalness:.66}), wr=.0028;
+      const x0=bx-bw/2, x1=bx+bw/2, yb=by, yt=by+bh, z0=fz+.006, z1=fz+bd+.006;
+      const bar=(a,b)=>g.add(rod(a,b,wr,wire));
+      for(let k=0;k<=5;k++){const px=x0+bw*k/5; bar([px,yb,z0],[px,yb,z1]);}          // 底网（纵）
+      for(let k=0;k<=3;k++){const pz=z0+(z1-z0)*k/3; bar([x0,yb,pz],[x1,yb,pz]);}     // 底网（横）
+      [z0,z1].forEach(pz=>{                                                            // 前后网壁
+        bar([x0,yb,pz],[x0,yt,pz]); bar([x1,yb,pz],[x1,yt,pz]); bar([x0,yt,pz],[x1,yt,pz]);
+        for(let k=1;k<7;k++){const px=x0+bw*k/7; bar([px,yb,pz],[px,yt,pz]);}
+        for(let k=1;k<3;k++){const py=yb+bh*k/3; bar([x0,py,pz],[x1,py,pz]);}
+      });
+      [x0,x1].forEach(px=>{                                                            // 左右网壁
+        bar([px,yb,z1],[px,yt,z1]);
+        for(let k=1;k<3;k++){const py=yb+bh*k/3; bar([px,py,z0],[px,py,z1]);}
+      });
+      bar([x0,yt,z0],[x1,yt,z0]); bar([x0,yt,z1],[x1,yt,z1]);                          // 上沿
+      bar([x0,yt,z0],[x0,yt,z1]); bar([x1,yt,z0],[x1,yt,z1]);
+      bar([bx-.06,yt,z0],[bx-.06,yt,fz-.002]); bar([bx+.06,yt,z0],[bx+.06,yt,fz-.002]); // 磁吸挂钩
+      [0,1].forEach(i=>g.add(rod([bx-.06+i*.08,yb+.02,z0+bd*.5],[bx-.03+i*.08,yb+.24,z0+bd*.45], .006, mat(i?'#c0392b':'#2f6fa8',{roughness:.4})))); // 篮内笔
       break;
     }
     case 'microwave': {                                   // 微波炉：门玻璃 + 右侧控制面板（放在台面上）
