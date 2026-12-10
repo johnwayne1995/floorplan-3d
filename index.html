@@ -527,7 +527,7 @@ const F = (type,name,cx,cy,w,d,rot=0,color,ex) => ({id:uid(),type,name,cx,cy,w,d
 
 function defaultFurniture(){ return [
   // 玄关：鞋柜贴外墙；餐厅边的凹位（深 400 + 墙垛 400）嵌入冰箱
-  F('entrycab','玄关高柜',9085,900,1400,350,90,'#c9ae8b',{h:2.45}), F('fridge','内嵌冰箱',9310,4044,910,700,90,'#c9ced3'),
+  F('entrycab','玄关高柜',9085,900,1400,350,90,'#c9ae8b',{h:2.45}), F('fridge','内嵌冰箱',9310,4044,910,700,90,'#c9ced3',{builtin:true,cab:'#c9ae8b',ch:2.35}),
   // 厨房：L 形台面，水槽在北侧，灶台靠客卫隔墙
   F('counter','橱柜台面',6260,1505,3010,600,270,'#e9e5de'), F('counter','橱柜台面',6985,300,850,600,0,'#e9e5de'),
   // 厨房与餐厅之间的岛台（柜门朝厨房）；马克杯壁柜上移做吊架，下方台面放咖啡机
@@ -586,7 +586,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v24';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v25';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -667,7 +667,7 @@ const ln = (x1,y1,x2,y2,ex='') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${
 const pa = (d,f='none',ex='') => `<path d="${d}" fill="${f}" ${ST} ${ex}/>`;
 const DASH = 'stroke-dasharray="4 3"';
 
-function furnSVG(t,w,d,c,ex){
+function furnSVG(t,w,d,c,ex,f){
   const x = -w/2, y = -d/2, m = Math.min(w,d);
   switch (t){
     case 'bed': {
@@ -745,7 +745,16 @@ function furnSVG(t,w,d,c,ex){
     }
     case 'ksink': return rc(x,y,w,d,c,'rx="20"') + rc(x+w*.06,y+d*.18,w*.42,d*.66,'#fff','rx="50"') + rc(x+w*.52,y+d*.18,w*.42,d*.66,'#fff','rx="50"') + `<circle cx="0" cy="${y+d*.09}" r="22" fill="#999"/>`;
     case 'coffeemaker': return rc(x,y,w,d,c,'rx="26"') + rc(x+w*.12,y+d*.46,w*.76,d*.3,shade(c,.72),'rx="10"') + `<circle cx="0" cy="${y+d*.4}" r="${m*.17}" fill="#c9ced3" ${ST}/>` + ln(x+w*.1,y+d*.9,x+w*.9,y+d*.9) + ln(0,y+d*.4,0,y+d*.86,'opacity=".5"');
-    case 'fridge': return rc(x,y,w,d,c,'rx="30"') + ln(x,y+d*.14,x+w,y+d*.14) + ln(0,y+d*.14,0,y+d) + rc(-70,y+d*.5,40,d*.25,'#aab') + rc(30,y+d*.5,40,d*.25,'#aab');
+    case 'fridge': {
+      const bi = f && f.builtin, biCab = (f && f.cab) || (ex && ex.cab) || '#c9ae8b';
+      if (bi){                                            // 嵌入式：柜体 + 两扇柜门缝，冰箱藏在内
+        const cc = biCab;
+        let s = rc(x,y,w,d,cc) + ln(x+w/2,y+6,x+w/2,y+d-6,'opacity=".55"');
+        s += ln(x+w*.08,y+d*.5,x+w*.42,y+d*.5,'opacity=".45"') + ln(x+w*.58,y+d*.5,x+w*.92,y+d*.5,'opacity=".45"');
+        return s;
+      }
+      return rc(x,y,w,d,c,'rx="30"') + ln(x,y+d*.14,x+w,y+d*.14) + ln(0,y+d*.14,0,y+d) + rc(-70,y+d*.5,40,d*.25,'#aab') + rc(30,y+d*.5,40,d*.25,'#aab');
+    }
     case 'toilet': return rc(x+w*.04,y,w*.92,d*.27,c,'rx="30"') + ec(0,y+d*.27+d*.36,w*.47,d*.36,c) + ec(0,y+d*.27+d*.4,w*.3,d*.24,'#eef4f7');
     case 'vanity': return rc(x,y,w,d,c,'rx="20"') + ec(0,y+d*.57,Math.min(w*.32,260),d*.28,'#fff') + `<circle cx="0" cy="${y+d*.17}" r="26" fill="#999"/>`;
     case 'shower': return rc(x,y,w,d,c) + ln(x,y,x+w,y+d,DASH) + ln(x+w,y,x,y+d,DASH) + `<circle r="45" fill="#fff" ${ST}/>`;
@@ -883,7 +892,7 @@ function renderFurn(){
     const fs = Math.max(80, Math.min(170, Math.min(f.w,f.d)*.2));
     const label = Math.min(f.w,f.d) >= 380 && !NOLABEL.includes(f.type)
       ? `<text transform="rotate(${-f.rot})" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#4a443c" opacity=".8" pointer-events="none">${esc(nm(f.name))}</text>` : '';
-    return `<g class="furn" data-fid="${f.id}" transform="translate(${f.cx} ${f.cy}) rotate(${f.rot})">${furnSVG(f.type,f.w,f.d,f.color,f.ex)}${label}</g>`;
+    return `<g class="furn" data-fid="${f.id}" transform="translate(${f.cx} ${f.cy}) rotate(${f.rot})">${furnSVG(f.type,f.w,f.d,f.color,f.ex,f)}${label}</g>`;
   }).join('');
 }
 
@@ -2256,6 +2265,12 @@ function buildFurniture(f){
         g.add(rbox(w - .006, 1.06, .04, fm, 0, .72, fz + .023, .012), rbox(w - .006, .64, .04, fm, 0, .07, fz + .023, .012));
         pull(g, .5, true, -w/2 + .06, 1.05, fz + .043); pull(g, w*.5, false, 0, .64, fz + .043);
         g.add(box(.08, .1, .003, screenMat('#2a6f8f'), w*.22, 1.4, fz + .044));
+      }
+      if (f.builtin){                                     // 嵌入式：柜体包住冰箱，正面通顶柜门挡住金属门
+        const cab = f.cab || '#c9ae8b', cm = mat(cab, {roughness:.6}), ch = f.ch ?? 2.35;
+        g.add(box(.03, ch, d, cm, -w/2 - .015, 0, -.01), box(.03, ch, d, cm, w/2 + .015, 0, -.01));
+        g.add(rbox(w + .06, .04, d, woodM(darker(cab, .85)), 0, ch - .04, 0, .008));
+        fronts(g, -w/2, .08, w, ch - .1, fz + .06, 2, 1, cm, 'edge');
       }
       break;
     }
