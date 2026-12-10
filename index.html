@@ -373,7 +373,7 @@ const NAMES_EN = {
   '马桶':'Toilet', '浴室柜':'Vanity', '双盆浴室柜':'Double Vanity', '淋浴房':'Shower', '淋浴区':'Shower Area', '浴缸':'Bathtub',
   '洗衣机':'Washer', '洗衣池':'Laundry Sink', '电热水器':'Water Heater', '储物柜':'Storage Cabinet', '65 寸电视':'65" TV',
   '55 寸电视':'55" TV', '对开门冰箱':'French-door Fridge', '柜机空调':'Floor AC', '挂机空调':'Wall AC', '洗碗机':'Dishwasher',
-  '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '咖啡机':'Espresso Machine', '微波炉':'Microwave', '烧水壶':'Electric Kettle', '长书桌':'Long Desk', '办公椅':'Office Chair',
+  '蒸烤箱高柜':'Oven Tower', '烘干机':'Dryer', '空气净化器':'Air Purifier', '咖啡机':'Espresso Machine', '微波炉':'Microwave', '烧水壶':'Electric Kettle', '木饰面墙板':'Wood Veneer Panel', '长书桌':'Long Desk', '办公椅':'Office Chair',
   '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '电钢琴':'Digital Piano', '琴凳':'Piano Bench', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
   '升降桌 1.4m':'Sit-stand Desk 1.4m', '升降桌':'Sit-stand Desk', '展示酒柜':'Wine Display Cabinet', '洞洞板':'Pegboard', '飘窗座位':'Bay Window Seat', '鱼缸':'Aquarium',
 };
@@ -499,7 +499,7 @@ const LIB = [
     ['counter','橱柜台面',1600,600,'#e9e5de'],['stove','燃气灶',750,450,'#dcdcdc'],['ksink','水槽',800,450,'#e1e6ea'],
     ['fridge','冰箱',700,700,'#dfe4e8'],['cabinet','餐边柜',1600,400,'#efe6d8'],
     ['winecab','展示酒柜',900,400,'#7d5f45'],
-    ['wallcab','吊柜',1200,350,'#efe6d8'],['mugshelf','马克杯壁柜',600,280,'#e2cfb4']]},
+    ['wallcab','吊柜',1200,350,'#efe6d8'],['mugshelf','马克杯壁柜',600,280,'#e2cfb4'],['woodpanel','木饰面墙板',1200,30,'#c9ae8b']]},
   {cat:'卫浴', items:[
     ['toilet','马桶',400,700,'#ffffff'],['vanity','浴室柜',800,500,'#eef1f3'],['vanity','双盆浴室柜',1200,500,'#eef1f3'],
     ['shower','淋浴房',900,900,'#e4edf2'],['bathtub','浴缸',1600,750,'#eef3f6'],['washer','洗衣机',600,600,'#e6ebee'],
@@ -508,7 +508,7 @@ const LIB = [
   {cat:'家电', items:[
     ['tv','65 寸电视',1450,80,'#1d1d1f'],['tv','55 寸电视',1230,80,'#1d1d1f'],['fridge','对开门冰箱',910,700,'#c9ced3'],
     ['aircon','柜机空调',500,380,'#f6f7f8'],['acwall','挂机空调',900,250,'#f6f7f8'],['dishwasher','洗碗机',600,600,'#c9ced3'],
-    ['coffeemaker','咖啡机',340,380,'#33363a'],['microwave','微波炉',500,400,'#e6e8ea'],['kettle','烧水壶',260,260,'#f2f3f4'],
+    ['coffeemaker','咖啡机',340,380,'#33363a'],['microwave','微波炉',452,365,'#e6e8ea'],['kettle','烧水壶',260,260,'#f2f3f4'],
     ['ovencol','蒸烤箱高柜',600,600,'#efe6d8'],['dryer','烘干机',600,600,'#e6ebee'],['purifier','空气净化器',400,300,'#f4f4f2'],
     ['robotvac','扫地机器人',400,400,'#dfe4e5']]},
   {cat:'书房 · 休闲', items:[
@@ -528,13 +528,15 @@ const F = (type,name,cx,cy,w,d,rot=0,color,ex) => ({id:uid(),type,name,cx,cy,w,d
 function defaultFurniture(){ return [
   // 玄关：鞋柜贴外墙；餐厅边的凹位（深 400 + 墙垛 400）嵌入冰箱
   F('entrycab','玄关高柜',9085,900,1400,350,90,'#c9ae8b',{h:2.45}), F('fridge','内嵌冰箱',9310,4044,910,700,90,'#c9ced3',{builtin:true,cab:'#c9ae8b',ch:2.35}),
+  // 玄关柜与冰箱所在东墙贴同色木皮到顶，柜体像嵌进整面木饰面里（观感一体化）
+  F('woodpanel','玄关木饰面',9245,900,2000,30,90,'#c9ae8b',{h:2.8}), F('woodpanel','冰箱木饰面',9645,4044,1250,30,90,'#c9ae8b',{h:2.8}),
   // 厨房：L 形台面，水槽在北侧，灶台靠客卫隔墙
   F('counter','橱柜台面',6260,1505,3010,600,270,'#e9e5de'), F('counter','橱柜台面',6985,300,850,600,0,'#e9e5de'),
   // 厨房与餐厅之间的岛台（柜门朝厨房）；马克杯壁柜上移做吊架，下方台面放微波炉 + 烧水壶
   F('island','岛台',6985,3490,850,720,0,'#e9e5de'), F('mugshelf','马克杯壁柜',6700,3430,600,280,270,'#e2cfb4',{y0:1.55,postFrom:.89}),
-  F('microwave','微波炉',6790,3440,500,400,270,'#e6e8ea'), F('kettle','烧水壶',7160,3440,260,260,0,'#f2f3f4'),
-  // 咖啡机移到厨房 L 形台面西段，灶台南侧留出的操作区
-  F('coffeemaker','咖啡机',6260,2500,340,380,270,'#33363a'),
+  F('microwave','微波炉',6790,3440,452,365,270,'#e6e8ea',{h:.27}), F('kettle','烧水壶',7160,3440,260,260,0,'#f2f3f4'),
+  // 咖啡机放到客卫外餐边柜台面（正面朝南）
+  F('coffeemaker','咖啡机',5510,4055,340,380,0,'#33363a',{y0:.85}),
   F('stove','燃气灶',6260,1750,750,450,270,'#dcdcdc'), F('ksink','水槽',6985,300,800,450,0,'#e1e6ea'),
   // 客卫
   F('shower','淋浴房',4960,1747,1600,960,0,'#e4edf2'), F('toilet','马桶',5410,2500,400,700,90,'#ffffff'), F('vanity','浴室柜',5510,3430,700,500,90,'#eef1f3'),
@@ -549,7 +551,7 @@ function defaultFurniture(){ return [
   // 主卫
   F('shower','淋浴房',950,2062,1100,1590,0,'#e4edf2'), F('toilet','马桶',350,3300,400,700,270,'#ffffff'), F('vanity','浴室柜',250,4200,900,500,270,'#eef1f3'),
   // 餐厅：餐边柜贴客卫南墙，餐桌让出过道；冰箱南面靠东墙放一组展示酒柜（背板贴 x=9260 内墙面）
-  F('cabinet','餐边柜',5510,4055,900,350,0,'#efe6d8'), F('table','餐桌',7060,4690,1400,800,0,'#e2cfb4'),
+  F('cabinet','餐边柜',5510,4055,900,350,0,'#efe6d8',{topDecor:false}), F('table','餐桌',7060,4690,1400,800,0,'#e2cfb4'),
   F('winecab','展示酒柜',9060,5150,900,400,90,'#7d5f45'),
   F('chair','餐椅',7535,4300,400,393,0,'#cfc6b8'), F('chair','餐椅',6585,4300,400,393,0,'#cfc6b8'),
   F('chair','餐椅',7540,5050,400,393,180,'#cfc6b8'), F('chair','餐椅',6590,5040,400,393,180,'#cfc6b8'),
@@ -588,7 +590,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v26';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v27';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -747,6 +749,12 @@ function furnSVG(t,w,d,c,ex,f){
     }
     case 'ksink': return rc(x,y,w,d,c,'rx="20"') + rc(x+w*.06,y+d*.18,w*.42,d*.66,'#fff','rx="50"') + rc(x+w*.52,y+d*.18,w*.42,d*.66,'#fff','rx="50"') + `<circle cx="0" cy="${y+d*.09}" r="22" fill="#999"/>`;
     case 'coffeemaker': return rc(x,y,w,d,c,'rx="26"') + rc(x+w*.12,y+d*.46,w*.76,d*.3,shade(c,.72),'rx="10"') + `<circle cx="0" cy="${y+d*.4}" r="${m*.17}" fill="#c9ced3" ${ST}/>` + ln(x+w*.1,y+d*.9,x+w*.9,y+d*.9) + ln(0,y+d*.4,0,y+d*.86,'opacity=".5"');
+    case 'woodpanel': {                                   // 木饰面墙板：淡色拼缝条，点击穿透
+      let s = `<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="${c}" opacity=".55" pointer-events="none" stroke="#b39a78" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+      const n = Math.max(2, Math.round(w/500));
+      for (let k=1;k<n;k++) s += ln(x+w*k/n,y,x+w*k/n,y+d,'stroke="#b39a78" opacity=".35" pointer-events="none"');
+      return s;
+    }
     case 'microwave': {                                   // 微波炉：左侧玻璃门 + 右侧控制面板
       let s = rc(x,y,w,d,c,'rx="14"') + rc(x+w*.05,y+d*.08,w*.55,d*.84,shade(c,.7),'rx="6"');
       s += ln(x+w*.62,y+d*.1,x+w*.62,y+d*.9,'opacity=".55"') + ln(x+w*.68,y+d*.72,x+w*.9,y+d*.72,'stroke-width="2"');
@@ -887,7 +895,7 @@ function furnSVG(t,w,d,c,ex,f){
 }
 
 /* ======================= 渲染 ======================= */
-const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle'];
+const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel'];
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
@@ -900,7 +908,8 @@ function renderFurn(){
   const g = $('#gFurn');
   g.setAttribute('display', ui.layers.furn ? 'inline' : 'none');
   // 洞洞板贴墙、吊盆挂高处：2D 俯视时按真实前后关系画在最上层，免得被座位 / 鱼缸盖住
-  const z = f => f.type === 'pegboard' || f.type === 'hangingplant' ? 1 : 0;
+  const TOP = ['pegboard','hangingplant','microwave','kettle','coffeemaker'];
+  const z = f => f.type === 'woodpanel' ? -1 : (TOP.includes(f.type) ? 1 : 0);
   g.innerHTML = [...state.furniture].sort((a, b) => z(a) - z(b)).map(f => {
     const fs = Math.max(80, Math.min(170, Math.min(f.w,f.d)*.2));
     const label = Math.min(f.w,f.d) >= 380 && !NOLABEL.includes(f.type)
@@ -2038,10 +2047,12 @@ function buildFurniture(f){
         fronts(g, -w/2, .62, w, .2, fz, n, 1, cm, 'bar');
         fronts(g, -w/2, .1, w, .52, fz, n, 1, cm, 'bar', .52);
         g.add(rbox(w + .02, .03, d + .01, woodM(darker(c, .78)), 0, h - .03, 0, .008));
-        vase(g, w*.3, h, 0, .07, .24, '#e9e2d6', R);
-        g.add(rot(box(.3, .38, .02, woodM('#3a3027'), -w*.25, h, bz + .06), -.12), rot(box(.25, .33, .005, '#d9cfbf', -w*.25, h + .03, bz + .075), -.12));   // 靠墙画框
-        g.add(lathe([[0, 0], [.05, 0], [.12, .06], [.13, .07]], mat('#b8a58c', {roughness:.5, side:THREE.DoubleSide}), 0, h, .02, 32));
-        for (let k = 0; k < 3; k++) g.add(blob(.035, .035, .035, ['#d98c4a', '#c9ad4f', '#b5463a'][k], Math.cos(k*2.1)*.04, h + .045, .02 + Math.sin(k*2.1)*.04, 14));
+        if (f.topDecor !== false){                                    // 台面留给咖啡机时可关掉摆件
+          vase(g, w*.3, h, 0, .07, .24, '#e9e2d6', R);
+          g.add(rot(box(.3, .38, .02, woodM('#3a3027'), -w*.25, h, bz + .06), -.12), rot(box(.25, .33, .005, '#d9cfbf', -w*.25, h + .03, bz + .075), -.12));   // 靠墙画框
+          g.add(lathe([[0, 0], [.05, 0], [.12, .06], [.13, .07]], mat('#b8a58c', {roughness:.5, side:THREE.DoubleSide}), 0, h, .02, 32));
+          for (let k = 0; k < 3; k++) g.add(blob(.035, .035, .035, ['#d98c4a', '#c9ad4f', '#b5463a'][k], Math.cos(k*2.1)*.04, h + .045, .02 + Math.sin(k*2.1)*.04, 14));
+        }
       }
       break;
     }
@@ -2304,9 +2315,17 @@ function buildFurniture(f){
       [[-.1, '#f6f3ee'], [.06, '#e8ded0']].forEach(([dx, cc]) => cg.add(cyl(.032, .028, .07, mat(cc, {roughness:.5}), dx, .386, bz + bd*.4, 20)));
       break;
     }
+    case 'woodpanel': {                                   // 木饰面墙板：通顶木皮 + 竖向拼缝，与柜门同色做整体感
+      const pm = woodM(c), hh = f.h ?? 2.8, t = Math.max(.02, d);
+      g.add(box(w, hh, t, pm, 0, 0, bz + t/2));
+      const n = Math.max(1, Math.round(w/.6));
+      for (let k=1;k<n;k++) g.add(box(.006, hh, .004, darker(c,.8), -w/2 + w*k/n, 0, bz + t + .001));
+      g.add(box(w, .014, .012, darker(c,.76), 0, hh - .014, bz + t + .002));
+      break;
+    }
     case 'microwave': {                                   // 微波炉：门玻璃 + 右侧控制面板（放在台面上）
       const bm = mat(c, {roughness:.38, metalness:.16}), dk = mat('#282c30', {roughness:.45});
-      const hh = .3, fz = d/2 - .004, cg = new THREE.Group();
+      const hh = f.h ?? .27, fz = d/2 - .004, cg = new THREE.Group();
       cg.position.y = f.y0 ?? .89; g.add(cg);
       cg.add(rbox(w, hh, d, bm, 0, 0, 0, .018));
       cg.add(box(w*.55, hh*.64, .008, dk, -w*.19, hh*.51, fz + .004));                      // 门玻璃
