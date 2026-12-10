@@ -766,6 +766,11 @@ function furnSVG(t,w,d,c,ex,f){
         s += ln(x+w*t, fy-2, x+w*(t+.045), fy-2, `stroke="${cc}" stroke-width="5" stroke-linecap="round" pointer-events="none"`));
       [[.17,'#e8796b'],[.33,'#f0b429'],[.49,'#b07fc4'],[.65,'#5b9bd5'],[.81,'#62a862']].forEach(([t,cc]) =>
         s += `<circle cx="${x+w*t}" cy="${fy+6}" r="${Math.min(15,d*.55)}" fill="${cc}" opacity=".92" pointer-events="none"/>`);
+      // 磁吸篮筐：从板面向房间内凸出（俯视矩形 + 前沿）
+      const bx = -w*.28, bw = 340, bd = 160;
+      s += rc(bx-bw/2, fy, bw, bd, '#d9c3a3', 'rx="12" stroke="#b08f66" stroke-width="1.5" pointer-events="none"');
+      s += ln(bx-bw/2+8, fy+bd*.42, bx+bw/2-8, fy+bd*.42, 'stroke="#b08f66" pointer-events="none"');
+      s += ln(bx-bw/2, fy+bd, bx+bw/2, fy+bd, 'stroke="#b08f66" stroke-width="2" pointer-events="none"');
       return s;
     }
     case 'microwave': {                                   // 微波炉：左侧玻璃门 + 右侧控制面板
@@ -2360,6 +2365,15 @@ function buildFurniture(f){
       });
       g.add(rbox(.2,.06,.03, mat('#f6f8f9',{roughness:.5}), w*.1,.72,fz+.018, .012));      // 白板擦
       [w*.24,w*.28].forEach((px,i)=>g.add(rod([px,.72,fz+.02],[px+.05,.72,fz+.02], .006, mat(i?'#c0392b':'#2f3237',{roughness:.4})))); // 磁吸笔
+      // 磁吸篮筐：挂在板面下部，铁丝网篮（底板 + 前后左右围板 + 上沿），里面插两支笔
+      const bx=-w*.28, by=.5, bw=.34, bh=.2, bd=.16, wire=mat('#b9a07a',{roughness:.45, metalness:.35});
+      g.add(box(bw,.012,bd, wire, bx,by,fz+bd/2+.01));                                    // 底板
+      g.add(box(bw,bh,.008, wire, bx,by+bh/2,fz+bd+.01));                                  // 前挡板
+      g.add(box(bw,bh,.008, wire, bx,by+bh/2,fz+.008));                                    // 后挡板（贴板）
+      g.add(box(.008,bh,bd, wire, bx-bw/2,by+bh/2,fz+bd/2+.01));                           // 左侧
+      g.add(box(.008,bh,bd, wire, bx+bw/2,by+bh/2,fz+bd/2+.01));                           // 右侧
+      g.add(box(bw,.01,.012, wire, bx,by+bh,fz+bd+.01));                                   // 前上沿
+      [0,1].forEach(i=>g.add(rod([bx-.06+i*.08,by+.02,fz+bd*.6],[bx-.03+i*.08,by+.24,fz+bd*.5], .006, mat(i?'#c0392b':'#2f6fa8',{roughness:.4})))); // 篮内笔
       break;
     }
     case 'microwave': {                                   // 微波炉：门玻璃 + 右侧控制面板（放在台面上）
