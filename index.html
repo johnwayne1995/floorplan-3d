@@ -2350,8 +2350,8 @@ function buildFurniture(f){
       g.add(box(.014, hh, t+.012, fm, -w/2+.007, 0, bz+t/2), box(.014, hh, t+.012, fm, w/2-.007, 0, bz+t/2));
       // 儿童涂鸦：太阳 + 房子 + 波浪（细彩杆贴板面）
       const ink = (pts, cc, r=.005) => { for(let i=1;i<pts.length;i++) g.add(rod([pts[i-1][0],pts[i-1][1],fz],[pts[i][0],pts[i][1],fz], r, mat(cc,{roughness:.7}))); };
-      const sx=-w*.33, sy=2.0, sr=.085, ring=[];
-      for(let k=0;k<=16;k++){const a=k*Math.PI/8; ring.push([sx+Math.cos(a)*sr, sy+Math.sin(a)*sr]);} ink(ring,'#f0b429');
+      const sx=-w*.33, sy=2.0, sr=.085, sunRing=[];
+      for(let k=0;k<=16;k++){const a=k*Math.PI/8; sunRing.push([sx+Math.cos(a)*sr, sy+Math.sin(a)*sr]);} ink(sunRing,'#f0b429');
       for(let k=0;k<8;k++){const a=k*Math.PI/4; ink([[sx+Math.cos(a)*sr*1.3,sy+Math.sin(a)*sr*1.3],[sx+Math.cos(a)*sr*1.7,sy+Math.sin(a)*sr*1.7]],'#f0b429');}
       const hx=-w*.04, hy=1.5;
       ink([[hx-.19,hy],[hx,hy+.2],[hx+.19,hy]], '#5b9bd5');
