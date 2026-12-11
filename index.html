@@ -761,7 +761,7 @@ function furnSVG(t,w,d,c,ex,f){
       // 局部坐标固定按 2000×1530：x∈[-1000,1000]、y∈[-765,765]（图纸 x0~2000 / y5070~6600，原点(1000,5835)）
       let s = pa('M-1000 -765 H-400 V165 H1000 V765 H-1000 Z', c);                          // L 形轮廓
       s += ln(-400,-765,-400,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"'); // 西段折叠门（x=600 面）
-      s += ln(-1000,165,550,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"');  // 北段折叠门（y=6000 面）
+      s += ln(-400,165,550,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"');   // 北段折叠门（y=6000 面）：只盖横臂开口 950，不伸进拐角
       s += ln(775,180,775,750,'stroke="#9a8f7d" stroke-width="1.5" pointer-events="none"');  // 挂衣区挂杆（南北向）
       s += `<path d="M1000 330 L1120 465 L1000 600" fill="none" stroke="#b3a58f" stroke-width="1.5" pointer-events="none"/>`; // 东侧取放口
       return s;
@@ -2131,7 +2131,7 @@ function buildFurniture(f){
         s.add(rod([-wSeg/2+.06, hh-.32, -.02],[wSeg/2-.06, hh-.32, -.02], .012, railM));  // 段内通长挂衣杆
       };
       bifold(seg(300,5535,270), M(930), 270);   // 西段（南北向，门朝东）
-      bifold(seg(775,6300,180), M(1550), 180);  // 北段（东西向，门朝北）
+      bifold(seg(1075,6300,180), M(950), 180);  // 北段（东西向，门朝北）：只盖横臂开口 x600~1550=950，铰链端 x1550 不变
       // 东端敞开次挂衣区：只画内部（层板/挂杆/衣架/衣服），外壳由上面的连续外壳提供
       const oh = seg(1775,6300,180), wO = M(450), dO = M(600);
       oh.add(box(wO-.04,.02,dO-.06, cm, 0,.46,0));                                       // 中部层板
