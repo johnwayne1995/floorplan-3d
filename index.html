@@ -579,9 +579,10 @@ function defaultFurniture(){ return [
   F('waterdispenser','小米即热饮水机',210,9650,170,190,0,'#f4f5f6',{y0:.93}),
   F('nicheupper','饮水机上方吊柜',210,9650,200,300,0,'#e6dccb',{y0:1.36,h:1.04}),
   F('nichestorage','飘窗端壁龛储物格',2460,9650,200,300,0,'#e2cfb4',{y0:.4}),
-  F('wardrobe','衣柜',300,5535,930,600,270,'#efe6d8'), F('wardrobe','衣柜',775,6300,1550,600,180,'#efe6d8'),
-  // 主卧 L 衣柜最靠东一段：一扇门宽（450）的开放次挂衣区，朝东这面不装门（敞开）
-  F('openhanger','开放次挂衣区',1775,6300,450,600,180,'#efe6d8'),
+  // L 形三段柜体：相接侧（右侧板）都不封板，开门后整个 L 内部贯通；最东端为开放次挂衣区（朝东不装门）
+  F('wardrobe','衣柜',300,5535,930,600,270,'#efe6d8',{noSide:'right'}),
+  F('wardrobe','衣柜',775,6300,1550,600,180,'#efe6d8',{noSide:'right'}),
+  F('openhanger','开放次挂衣区',1775,6300,450,600,180,'#efe6d8',{noSide:'right'}),
   F('dresser','梳妆台',2635,8917,800,450,90,'#cbb79c'),
   F('chair','椅子',720,9630.5,450,480,255,'#cfc6b8'), F('sidetable','边几',1240,9410,500,500,0,'#d9c3a3'),
   // 阳台靠外墙一端的家政柜：收纳柜（250 宽）+ 洗烘叠放 + 挂衣区（下方竖放脏衣篮，东侧靠墙藏扫地机器人），顶部一排吊柜；另一侧放一株大绿植
@@ -606,7 +607,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v42';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v43';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -2089,9 +2090,10 @@ function buildFurniture(f){
       const hh = f.h ?? 2.2, sm = mat(c, {roughness:.55}), fzz = d/2 - .03;
       const railM = mat('#c8ced2', {metalness:.85, roughness:.3});
       g.add(box(w - .02, .08, d - .06, '#4a4641', 0, 0, -.03));                              // 踢脚
-      g.add(box(.02, hh - .08, d - .02, sm, -w/2 + .01, .08, -.01), box(.02, hh - .08, d - .02, sm, w/2 - .01, .08, -.01)); // 侧板
+      if (f.noSide !== 'left') g.add(box(.02, hh - .08, d - .02, sm, -w/2 + .01, .08, -.01));     // 左侧板
+      if (f.noSide !== 'right') g.add(box(.02, hh - .08, d - .02, sm, w/2 - .01, .08, -.01));      // 右侧板（接衣柜的一侧可省略 → 贯通）
       g.add(box(w, .02, d - .02, darker(c, .9), 0, hh - .02, -.01));                          // 顶板
-      g.add(box(w - .04, hh - .1, .02, darker(c, .92), 0, .08, bz + .01));                    // 背板
+      g.add(box(w - .04, hh - .1, .02, mat(lighter(c, .06), {roughness:.65}), 0, .08, bz + .01));  // 背板（浅色）
       g.add(box(w - .04, .02, d - .06, sm, 0, .46, 0));                                       // 中部层板（下放箱/鞋）
       g.add(rod([-w/2 + .06, 1.86, -.02], [w/2 - .06, 1.86, -.02], .012, railM));             // 挂衣杆
       const nH = Math.max(2, Math.round(w/.17)), cloth = ['#c9d6df', '#e8d5b5', '#c3cbd6', '#d8c7a8', '#b9c9b2'];
@@ -2124,8 +2126,15 @@ function buildFurniture(f){
       const cm = mat(c, {roughness:.55}), fz = d/2 - .02;
       if (f.type === 'wardrobe'){
         const h = f.h ?? 2.2, n = Math.max(1, Math.round(w/.5));     // f.h：自定义柜高（米），如吊柜下方的收纳柜
-        g.add(box(w - .02, .08, d - .06, '#4a4641', 0, 0, -.03), box(w, h - .08, d - .02, cm, 0, .08, -.01));
-        g.add(box(w, h - .1, .004, '#2a2724', 0, .08, fz + .001));    // 门缝暗底
+        const noL = f.noSide === 'left', noR = f.noSide === 'right'; // 与相邻柜相接的一侧不封板 → L 形内部贯通
+        g.add(box(w - .02, .08, d - .06, '#4a4641', 0, 0, -.03));                                  // 踢脚
+        g.add(box(w, .02, d - .02, darker(c, .88), 0, .08, -.01));                                 // 底板
+        g.add(box(w, .02, d - .02, darker(c, .88), 0, h - .02, -.01));                             // 顶板
+        g.add(box(w - .04, h - .1, .02, mat(lighter(c, .06), {roughness:.65}), 0, .08, bz + .01));      // 背板（浅色，开门后内部明亮）
+        if (!noL) g.add(box(.02, h - .08, d - .02, cm, -w/2 + .01, .08, -.01));                    // 左侧板
+        if (!noR) g.add(box(.02, h - .08, d - .02, cm, w/2 - .01, .08, -.01));                     // 右侧板
+        g.add(rod([-w/2 + .06, h - .32, -.02], [w/2 - .06, h - .32, -.02], .012, mat('#c8ced2', {metalness:.85, roughness:.3})));  // 通长挂衣杆
+        // 门缝暗底取消：开门后直接看到柜内（避免整片深色挡住贯通视线）
         // 每扇平开门独立铰链，3D 里点击可开合（偶数扇左铰、奇数扇右铰，双开效果）
         const pw = w/n, ph = h - .1, hwM = mat('#8b7f6e', {metalness:.55, roughness:.35});
         for (let i = 0; i < n; i++){
@@ -3440,7 +3449,7 @@ function shot(){ const a = document.createElement('a'); a.download = tr('户型�
 
 function relang(){ syncWalkTexts(); if (inited) buildLabels(); }
 
-window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick,getOpt:()=>opt};window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick};window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick};window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick};window.View3D = {enter, exit, relang, sync:() => sync(), shot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk'};
+window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick,getOpt:()=>opt};window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick};window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick};window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick};window.__dbg={THREE,getScene:()=>scene,getFurnG:()=>furnG,getCamera:()=>camera,getOrbit:()=>orbit,wx,wz,doors,pick};window.View3D = {enter, exit, relang, sync:() => sync(), shot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk'};
 
 // 默认进入 3D 场景（3D 引擎就绪后自动切换；如需默认 2D 可加 ?view=2d）
 if (!/[?&]view=2d/.test(location.search)) setTimeout(() => document.querySelector('[data-view="3d"]')?.click(), 80);
