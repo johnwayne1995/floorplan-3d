@@ -579,11 +579,9 @@ function defaultFurniture(){ return [
   F('waterdispenser','小米即热饮水机',210,9650,170,190,0,'#f4f5f6',{y0:.93}),
   F('nicheupper','饮水机上方吊柜',210,9650,200,300,0,'#e6dccb',{y0:1.36,h:1.04}),
   F('nichestorage','飘窗端壁龛储物格',2460,9650,200,300,0,'#e2cfb4',{y0:.4}),
-  // L 形三段柜体：相接侧（右侧板）都不封板，开门后整个 L 内部贯通；
-  // 转角两段（西段+北段）装折叠门（bi-fold，点击可开合）；最东端为次挂衣区（敞开、东侧取放口，挂杆南北向）
-  F('wardrobe','衣柜',300,5535,930,600,270,'#efe6d8',{noSide:'right'}),
-  F('wardrobe','衣柜',775,6300,1550,600,180,'#efe6d8',{noSide:'right'}),
-  F('openhanger','开放次挂衣区',1775,6300,450,600,180,'#efe6d8',{noSide:'right'}),
+  // 一体 L 形衣柜（单一柜体）：连续外壳（拐角内腔贯通、无隔板）+ 西段/北段两扇折叠门 + 最东端敞开次挂衣区（挂杆南北向、东侧取放口）
+  // 图纸轮廓：竖臂 x0~600 / y5070~6600，横臂 x600~2000 / y6000~6600；包围盒 2000×1530，原点(1000,5835)
+  F('lwardrobe','L形衣柜',1000,5835,2000,1530,0,'#efe6d8'),
   F('dresser','梳妆台',2635,8917,800,450,90,'#cbb79c'),
   F('chair','椅子',720,9630.5,450,480,255,'#cfc6b8'), F('sidetable','边几',1240,9410,500,500,0,'#d9c3a3'),
   // 阳台靠外墙一端的家政柜：收纳柜（250 宽）+ 洗烘叠放 + 挂衣区（下方竖放脏衣篮，东侧靠墙藏扫地机器人），顶部一排吊柜；另一侧放一株大绿植
@@ -608,7 +606,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v45';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v46';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -759,6 +757,15 @@ function furnSVG(t,w,d,c,ex,f){
     case 'table': return rc(x,y,w,d,c,'rx="30"') + rc(x+50,y+50,w-100,d-100,'none','rx="20" opacity=".4"');
     case 'roundtable': return ec(0,0,w/2,d/2,c) + ec(0,0,w/2-50,d/2-50,'none','opacity=".4"');
     case 'counter': return rc(x,y,w,d,c) + ln(x,y+d-40,x+w,y+d-40,DASH);
+    case 'lwardrobe': {   // 一体 L 形衣柜（俯视）：L 形柜体 + 两段折叠门缝 + 东端敞开挂衣区
+      // 局部坐标固定按 2000×1530：x∈[-1000,1000]、y∈[-765,765]（图纸 x0~2000 / y5070~6600，原点(1000,5835)）
+      let s = pa('M-1000 -765 H-400 V165 H1000 V765 H-1000 Z', c);                          // L 形轮廓
+      s += ln(-400,-765,-400,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"'); // 西段折叠门（x=600 面）
+      s += ln(-1000,165,550,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"');  // 北段折叠门（y=6000 面）
+      s += ln(775,180,775,750,'stroke="#9a8f7d" stroke-width="1.5" pointer-events="none"');  // 挂衣区挂杆（南北向）
+      s += `<path d="M1000 330 L1120 465 L1000 600" fill="none" stroke="#b3a58f" stroke-width="1.5" pointer-events="none"/>`; // 东侧取放口
+      return s;
+    }
     case 'openhanger': {                                   // 次挂衣区：敞开（无门），东侧开放口；挂杆南北向（沿深度）
       let s = rc(x,y,w,d,c);
       s += ln(x+w*.5,y+d*.06,x+w*.5,y+d*.94,'stroke="#9a8f7d" stroke-width="1.5" pointer-events="none"');          // 挂衣杆（沿深度 y）
@@ -959,7 +966,7 @@ function furnSVG(t,w,d,c,ex,f){
 }
 
 /* ======================= 渲染 ======================= */
-const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage','nicheupper','openhanger'];
+const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage','nicheupper','openhanger','lwardrobe'];
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
@@ -2088,6 +2095,54 @@ function buildFurniture(f){
       fronts(g, -w/2 + .02, .12, w - .04, .36, d/2 - .02, 1, 2, wm, 'bar');
       tableLamp(g, -w*.12, .5, -d*.12);
       g.add(box(.16, .025, .22, '#2f5d62', w*.24, .5, .04), box(.14, .02, .2, '#e6dccd', w*.24, .525, .04));
+      break;
+    }
+    case 'lwardrobe': {   // 一体 L 形衣柜：连续外壳（拐角内腔贯通、无隔板）+ 两段折叠门 + 东端敞开次挂衣区
+      const hh = 2.2, cm = mat(c, {roughness:.55}), railM = mat('#c8ced2', {metalness:.85, roughness:.3});
+      const OX2 = 1000, OY2 = 5835;                     // 本家具 cx,cy（图纸原点），下列板件用图纸绝对坐标定位
+      const Lx = px => M(px - OX2), Lz = py => M(py - OY2);
+      // 图纸矩形 [x0,y0]-[x1,y1] 上的一块板：沿矩形水平跨度，底 ybase、高 hgt，窄边补 20mm 厚
+      const slab = (x0,y0,x1,y1,hgt,ybase,m) => {
+        const a=Lx(x0), b=Lx(x1), u=Lz(y0), v=Lz(y1);
+        return box(Math.max(Math.abs(b-a),.02), hgt, Math.max(Math.abs(v-u),.02), m, (a+b)/2, ybase, (u+v)/2);
+      };
+      const backM = mat(lighter(c,.06), {roughness:.65});
+      // 连续外壳：西背板(x0) + 南背板(y6600) + 北端封板(y5070) + L 形底/顶板；拐角(0~600,6000~6600)内部不放任何隔板 → 两段内腔贯通
+      g.add(slab(0,5070,0,6600, hh-.08,.08, backM));                 // 西背板（贴西墙）
+      g.add(slab(0,6600,2000,6600, hh-.08,.08, backM));               // 南背板（朝床侧）
+      g.add(slab(0,5070,600,5070, hh-.08,.08, cm));                   // 北端封板（靠主卫）
+      g.add(slab(0,5070,600,6600,.02,0,darker(c,.88)), slab(600,6000,2000,6600,.02,0,darker(c,.88)));         // L 形底板（竖臂+横臂）
+      g.add(slab(0,5070,600,6600,.02,hh-.02,darker(c,.9)), slab(600,6000,2000,6600,.02,hh-.02,darker(c,.9))); // L 形顶板
+      g.add(slab(0,5070,0,6600,.08,0,'#4a4641'), slab(0,6600,2000,6600,.08,0,'#4a4641'));                    // 踢脚
+      // 子 group：沿用各段原有图纸位置 + rot，门板/挂衣杆建模零改动复用（铰链方向、折叠角度保持上一版）
+      const seg = (sx,sy,srot) => { const s=new THREE.Group(); s.position.set(Lx(sx),0,Lz(sy)); s.rotation.y=-srot*Math.PI/180; g.add(s); return s; };
+      const bifold = (s, wSeg, rotSeg) => {
+        const fz = .6/2 - .02, ph = hh-.1, hw = wSeg/2 - .006, hwM = mat('#8b7f6e',{metalness:.55,roughness:.35});
+        const west = rotSeg !== 270, sign = west ? 1 : -1;
+        const outer = new THREE.Group(); outer.position.set((west?-wSeg/2:wSeg/2)+(west?.004:-.004), .08, fz+.012); s.add(outer);
+        const leaf1 = rbox(hw, ph-.006, .018, cm, sign*hw/2, 0, 0, .003); outer.add(leaf1);
+        outer.add(box(.012, Math.min(.3,ph*.26), .026, hwM, sign*(hw-.05), Math.min(.6,ph*.5), .016));
+        const inner = new THREE.Group(); inner.position.set(sign*hw, 0, 0); outer.add(inner);
+        const leaf2 = rbox(hw, ph-.006, .018, cm, sign*hw/2, 0, 0, .003); inner.add(leaf2);
+        inner.add(box(.012, Math.min(.3,ph*.26), .026, hwM, sign*(hw-.05), Math.min(.6,ph*.5), .016));
+        const a1 = west ? -1.45 : 1.45;
+        const dd = { pivot: outer, a0:0, a1, open:false, cur:0, furn:true, sub:{ pivot:inner, a0:0, a1:-2*a1, cur:0 } };
+        leaf1.userData.door = leaf2.userData.door = dd; doors.push(dd);
+        s.add(rod([-wSeg/2+.06, hh-.32, -.02],[wSeg/2-.06, hh-.32, -.02], .012, railM));  // 段内通长挂衣杆
+      };
+      bifold(seg(300,5535,270), M(930), 270);   // 西段（南北向，门朝东）
+      bifold(seg(775,6300,180), M(1550), 180);  // 北段（东西向，门朝北）
+      // 东端敞开次挂衣区：只画内部（层板/挂杆/衣架/衣服），外壳由上面的连续外壳提供
+      const oh = seg(1775,6300,180), wO = M(450), dO = M(600);
+      oh.add(box(wO-.04,.02,dO-.06, cm, 0,.46,0));                                       // 中部层板
+      oh.add(rod([-.02,1.86,-dO/2+.06],[-.02,1.86,dO/2-.06],.012,railM));             // 挂杆南北向（沿深度 z）
+      const nH = Math.max(2,Math.round(dO/.17)), cloth=['#c9d6df','#e8d5b5','#c3cbd6','#d8c7a8','#b9c9b2'];
+      for (let i=0;i<nH;i++){
+        const hz = -dO/2 + .12 + (dO-.24)*i/(nH-1);
+        oh.add(rod([-.02,1.86,hz+.04],[0,1.72,hz],.004,railM));
+        oh.add(rod([0,1.7,hz-.1],[0,1.7,hz+.1],.004,railM));
+        oh.add(box(.03,.44,.26, fabric(cloth[i%cloth.length]), .01,1.24,hz));
+      }
       break;
     }
     case 'openhanger': {   // 次挂衣区：敞开（无门），东侧开放取放口、西侧与衣柜贯通；挂杆南北向(沿深度 z)
