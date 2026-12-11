@@ -579,7 +579,8 @@ function defaultFurniture(){ return [
   F('waterdispenser','小米即热饮水机',210,9650,170,190,0,'#f4f5f6',{y0:.93}),
   F('nicheupper','饮水机上方吊柜',210,9650,200,300,0,'#e6dccb',{y0:1.36,h:1.04}),
   F('nichestorage','飘窗端壁龛储物格',2460,9650,200,300,0,'#e2cfb4',{y0:.4}),
-  // L 形三段柜体：相接侧（右侧板）都不封板，开门后整个 L 内部贯通；最东端为开放次挂衣区（朝东不装门）
+  // L 形三段柜体：相接侧（右侧板）都不封板，开门后整个 L 内部贯通；
+  // 最东端为次挂衣区：正面装折叠门（可点击开合），东侧敞开作取放口，西侧贯通衣柜
   F('wardrobe','衣柜',300,5535,930,600,270,'#efe6d8',{noSide:'right'}),
   F('wardrobe','衣柜',775,6300,1550,600,180,'#efe6d8',{noSide:'right'}),
   F('openhanger','开放次挂衣区',1775,6300,450,600,180,'#efe6d8',{noSide:'right'}),
@@ -607,7 +608,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v43';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v44';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -758,8 +759,14 @@ function furnSVG(t,w,d,c,ex,f){
     case 'table': return rc(x,y,w,d,c,'rx="30"') + rc(x+50,y+50,w-100,d-100,'none','rx="20" opacity=".4"');
     case 'roundtable': return ec(0,0,w/2,d/2,c) + ec(0,0,w/2-50,d/2-50,'none','opacity=".4"');
     case 'counter': return rc(x,y,w,d,c) + ln(x,y+d-40,x+w,y+d-40,DASH);
-    case 'openhanger': {                                   // 开放次挂衣区：柜体 + 挂衣杆（无门，敞开）
-      return rc(x,y,w,d,c) + ln(x+40,y+d*.5,x+w-40,y+d*.5,'stroke="#9a8f7d" stroke-width="1.5" pointer-events="none"');
+    case 'openhanger': {                                   // 次挂衣区：正面折叠门 + 东侧开放口；挂衣杆示意
+      // 正面（局部 +y 侧，朝房间过厅）折叠门；东侧（局部 -x 侧）开放取放口
+      let s = rc(x,y,w,d,c);
+      s += ln(x+w*.06,y+d*.72,x+w*.94,y+d*.72,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"');           // 正面折叠门缝
+      s += ln(x+w*.5,y+d*.5,x+w*.5,y+d*.72,'stroke="#8b7f6e" stroke-width="1.5" stroke-dasharray="3 3" pointer-events="none"'); // 中缝铰接
+      s += ln(x+w*.08,y+d*.5,x+w*.92,y+d*.5,'stroke="#9a8f7d" stroke-width="1.5" pointer-events="none"');          // 挂衣杆
+      s += `<path d="M${x} ${y+d*.3} L${x-w*.3} ${y+d*.5} L${x} ${y+d*.7}" fill="none" stroke="#b3a58f" stroke-width="1.5" pointer-events="none"/>`; // 东侧开口箭头
+      return s;
     }
     case 'glassdresser': {                                 // 玻璃面梳妆台：柜体 + 玻璃台面 + 镜（2D 俯视示意）
       let s = rc(x,y,w,d,c);
@@ -2086,15 +2093,14 @@ function buildFurniture(f){
       g.add(box(.16, .025, .22, '#2f5d62', w*.24, .5, .04), box(.14, .02, .2, '#e6dccd', w*.24, .525, .04));
       break;
     }
-    case 'openhanger': {   // 通透次挂衣区：开放柜体（挂杆+衣架+层板）+ 双开玻璃巴士门（可点击左右滑动）
-      const hh = f.h ?? 2.2, sm = mat(c, {roughness:.55}), fzz = d/2 - .03;
+    case 'openhanger': {   // 次挂衣区：正面(北/过厅)折叠门 + 东侧开放取放口 + 西侧与衣柜贯通；挂杆+衣架+层板
+      const hh = f.h ?? 2.2, sm = mat(c, {roughness:.55}), fz = d/2 - .03;
       const railM = mat('#c8ced2', {metalness:.85, roughness:.3});
       g.add(box(w - .02, .08, d - .06, '#4a4641', 0, 0, -.03));                              // 踢脚
-      if (f.noSide !== 'left') g.add(box(.02, hh - .08, d - .02, sm, -w/2 + .01, .08, -.01));     // 左侧板
-      if (f.noSide !== 'right') g.add(box(.02, hh - .08, d - .02, sm, w/2 - .01, .08, -.01));      // 右侧板（接衣柜的一侧可省略 → 贯通）
+      // 两侧板都不封：西侧(局部+x)贯通衣柜、东侧(局部-x)为开放取放口 → 侧面进出衣物
       g.add(box(w, .02, d - .02, darker(c, .9), 0, hh - .02, -.01));                          // 顶板
-      g.add(box(w - .04, hh - .1, .02, mat(lighter(c, .06), {roughness:.65}), 0, .08, bz + .01));  // 背板（浅色）
-      g.add(box(w - .04, .02, d - .06, sm, 0, .46, 0));                                       // 中部层板（下放箱/鞋）
+      g.add(box(w - .04, hh - .1, .02, mat(lighter(c, .06), {roughness:.65}), 0, .08, bz + .01));  // 背板（南侧，浅色）
+      g.add(box(w - .04, .02, d - .06, sm, 0, .46, 0));                                       // 中部层板
       g.add(rod([-w/2 + .06, 1.86, -.02], [w/2 - .06, 1.86, -.02], .012, railM));             // 挂衣杆
       const nH = Math.max(2, Math.round(w/.17)), cloth = ['#c9d6df', '#e8d5b5', '#c3cbd6', '#d8c7a8', '#b9c9b2'];
       for (let i = 0; i < nH; i++){
@@ -2103,7 +2109,20 @@ function buildFurniture(f){
         g.add(rod([hx - .1, 1.7, 0], [hx + .1, 1.7, 0], .004, railM));                         // 衣架横杆
         g.add(box(.26, .44, .03, fabric(cloth[i % cloth.length]), hx, 1.24, .01));             // 挂着的次净衣
       }
-      break;   // 开放无门：挂衣区敞开，不做门板
+      // 正面折叠门（bi-fold）：两扇在中缝铰接，向外（过厅）折叠叠合；铰在西端（靠衣柜一侧）
+      const ph = hh - .08, hw = w/2 - .006, hwM = mat('#8b7f6e', {metalness:.55, roughness:.35});
+      const outer = new THREE.Group(); outer.position.set(w/2 - .004, .08, fz); g.add(outer);
+      const leaf1 = rbox(hw, ph - .006, .018, sm, -hw/2, 0, 0, .003);
+      outer.add(leaf1);
+      outer.add(box(.012, Math.min(.3, ph*.26), .026, hwM, -hw + .05, Math.min(.6, ph*.5), .012));   // leaf1 拉手（中缝侧）
+      const inner = new THREE.Group(); inner.position.set(-hw, 0, 0); outer.add(inner);
+      const leaf2 = rbox(hw, ph - .006, .018, sm, -hw/2, 0, 0, .003);
+      inner.add(leaf2);
+      inner.add(box(.012, Math.min(.3, ph*.26), .026, hwM, -hw + .05, Math.min(.6, ph*.5), .012));   // leaf2 拉手（东端）
+      const dd = { pivot: outer, a0: 0, a1: 1.45, open: false, cur: 0, furn: true,
+                   sub: { pivot: inner, a0: 0, a1: -2.9, cur: 0 } };
+      leaf1.userData.door = leaf2.userData.door = dd; doors.push(dd);
+      break;
     }
     case 'glassdresser': {   // 玻璃面梳妆台：柜体 + 玻璃台面 + 立镜 + 可点击开合的柜门（3D 点门切换）
       const hh = .72, sm = mat(c, {roughness:.55}), fzz = d/2 - .03;
@@ -3439,7 +3458,8 @@ function loop(){
   else if (fly){ const t = clamp01((now - fly.t0)/fly.dur); camTween(fly.A, fly.B, ease(t)); if (t >= 1) fly = null; }
   else if (opt.mode === 'orbit') orbit.update();
   else stepWalk(dt);
-  doors.forEach(d => { const tg = d.open ? d.a1 : d.a0; d.cur += (tg - d.cur) * Math.min(1, dt*6); if (d.slide) d.pivot.position.x = d.cur; else d.pivot.rotation.y = d.cur; });
+  doors.forEach(d => { const tg = d.open ? d.a1 : d.a0; d.cur += (tg - d.cur) * Math.min(1, dt*6); if (d.slide) d.pivot.position.x = d.cur; else d.pivot.rotation.y = d.cur;
+    if (d.sub){ const tg2 = d.open ? d.sub.a1 : d.sub.a0; d.sub.cur += (tg2 - d.sub.cur) * Math.min(1, dt*6); d.sub.pivot.rotation.y = d.sub.cur; } });
   updateSel();
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
