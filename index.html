@@ -489,7 +489,7 @@ const LIB = [
     ['wardrobe','小衣柜',1200,550,'#efe6d8'],['dresser','梳妆台',1000,450,'#efe6d8'],['desk','书桌',1200,600,'#e2cfb4'],
     ['chair','椅子',450,480,'#cfc6b8'],['bookshelf','书架',800,300,'#e2cfb4'],['baycushion','飘窗垫',520,1800,'#e7dccd'],
     ['opencloset','开放式衣柜',1800,600,'#e2cfb4'],['sofa','沙发床',2000,950,'#c3cbd6'],['enamelboard','珐琅板墙',1200,30,'#f4f7f8'],
-    ['nicheshelf','壁龛台面',200,300,'#e6dccb'],['waterdispenser','即热饮水机',160,200,'#f4f5f6'],['nichestorage','壁龛储物格',200,300,'#e2cfb4']]},
+    ['nicheshelf','壁龛台面',200,300,'#e6dccb'],['waterdispenser','即热饮水机',160,200,'#f4f5f6'],['nichestorage','壁龛储物格',200,300,'#e2cfb4'],['nicheupper','壁龛吊柜',200,300,'#e6dccb']]},
   {cat:'客厅', items:[
     ['sofa','三人沙发',2400,900,'#b7c4b0'],['sofa','双人沙发',1700,880,'#c3cbd6'],['cornersofa','转角沙发',2800,1700,'#b7c4b0'],
     ['armchair','单人沙发',850,850,'#d6b99a'],['beanbag','懒人沙发',800,800,'#e0b98f'],['coffeetable','茶几',1300,650,'#e8dccb'],
@@ -575,6 +575,7 @@ function defaultFurniture(){ return [
   // 飘窗两端墙垛内凹（按图纸）：西端靠床头做台面 + 小米即热饮水机；东端做储物格。凹口宽 300(y)、深 200(x)
   F('nicheshelf','床头壁龛台面',210,9650,200,300,0,'#e6dccb',{y0:.75}),
   F('waterdispenser','小米即热饮水机',210,9650,170,190,0,'#f4f5f6',{y0:.78}),
+  F('nicheupper','饮水机上方吊柜',210,9650,200,300,0,'#e6dccb',{y0:1.18,h:1.6}),
   F('nichestorage','飘窗端壁龛储物格',2460,9650,200,300,0,'#e2cfb4',{y0:.4}),
   F('wardrobe','衣柜',300,5535,930,600,270,'#efe6d8'), F('wardrobe','衣柜',1000,6300,2000,600,180,'#efe6d8'),
   F('dresser','梳妆台',2635,8917,800,450,90,'#cbb79c'),
@@ -601,7 +602,7 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'huxing-design-myhome-v34';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v35';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
   return null;
@@ -763,11 +764,13 @@ function furnSVG(t,w,d,c,ex,f){
       s += `<circle cx="${x+w*.5}" cy="${y+d*.74}" r="${Math.min(w,d)*.14}" fill="#dfe9ee" stroke="#9fb0b8" pointer-events="none"/>`;
       return s;
     }
-    case 'nichestorage': {                                // 壁龛储物格：外框 + 两道分隔 + 竖分
+    case 'nichestorage': {                                // 壁龛通高储物格：外框 + 中间操作台面线（横向不分格）
       let s = rc(x,y,w,d,'#e6ddcf','rx="3" stroke="#b3a58f" stroke-width="1.5" pointer-events="none"');
-      for(let k=1;k<3;k++) s += ln(x,y+d*k/3,x+w,y+d*k/3,'stroke="#b3a58f" opacity=".6" pointer-events="none"');
-      s += ln(x+w*.5,y,x+w*.5,y+d,'stroke="#b3a58f" opacity=".5" pointer-events="none"');
+      s += ln(x,y+d/2,x+w,y+d/2,'stroke="#b3a58f" stroke-width="2" opacity=".8" pointer-events="none"');  // 中间操作台面
       return s;
+    }
+    case 'nicheupper': {                                  // 壁龛吊柜：俯视用虚线框表示上方吊柜投影
+      return rc(x,y,w,d,'none','rx="3" stroke="#b3a58f" stroke-width="1.5" stroke-dasharray="6 4" pointer-events="none"');
     }
     case 'stove': {
       let s = rc(x,y,w,d,'#2f2f2f','rx="20"'); const r = m*.26;
@@ -938,7 +941,7 @@ function furnSVG(t,w,d,c,ex,f){
 }
 
 /* ======================= 渲染 ======================= */
-const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage'];
+const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage','nicheupper'];
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
@@ -951,7 +954,7 @@ function renderFurn(){
   const g = $('#gFurn');
   g.setAttribute('display', ui.layers.furn ? 'inline' : 'none');
   // 洞洞板贴墙、吊盆挂高处：2D 俯视时按真实前后关系画在最上层，免得被座位 / 鱼缸盖住
-  const TOP = ['pegboard','hangingplant','microwave','kettle','coffeemaker','waterdispenser'];
+  const TOP = ['pegboard','hangingplant','microwave','kettle','coffeemaker','waterdispenser','nicheupper'];
   const z = f => (f.type === 'woodpanel' || f.type === 'enamelboard') ? -1 : (TOP.includes(f.type) ? 1 : 0);
   g.innerHTML = [...state.furniture].sort((a, b) => z(a) - z(b)).map(f => {
     const fs = Math.max(80, Math.min(170, Math.min(f.w,f.d)*.2));
@@ -2318,12 +2321,22 @@ function buildFurniture(f){
       cg.add(cyl(.012,.012,.03, dk, 0, .14, d/2 + .02, 12));                          // 出水口
       break;
     }
-    case 'nichestorage': {                                // 壁龛储物格：嵌在墙垛凹口内，开口朝房间（局部 -x），3 层 × 2 列
-      const y0 = f.y0 ?? .4, hh = f.h ?? .9, sm = woodM(c), x1 = w/2, z0 = -d/2, z1 = d/2;
-      g.add(box(.02, hh, d, darker(c,.85), x1 - .01, y0, 0));                         // 背板贴凹口底（东）
-      g.add(box(w, hh, .018, sm, 0, y0, z0 + .009), box(w, hh, .018, sm, 0, y0, z1 - .009)); // 左右侧板（±z）
-      g.add(box(w, .02, d, sm, 0, y0, 0), box(w, .02, d, sm, 0, y0 + hh/2, 0), box(w, .02, d, sm, 0, y0 + hh, 0)); // 层板
-      g.add(box(w, hh, .014, sm, 0, y0, 0));                                           // 中间竖分隔（沿进深）
+    case 'nichestorage': {   // 壁龛通高储物格：底部到地、顶部到顶，中间一层操作台面，横向不分格
+      const hh = f.h ?? 2.78, sm = woodM(c), x1 = w/2, cY = .95;
+      g.add(box(.02, hh, d, darker(c,.85), x1 - .01, 0, 0));                                   // 背板贴凹口底（东）
+      g.add(box(w, hh, .018, sm, 0, 0, -d/2 + .009), box(w, hh, .018, sm, 0, 0, d/2 - .009));  // 左右侧板（±z）
+      g.add(box(w, .04, d, mat('#d9d0c1', {roughness:.3}), 0, cY, 0));                         // 中间操作台面
+      g.add(box(w, .02, d, sm, 0, 0, 0), box(w, .02, d, sm, 0, hh - .02, 0));                  // 底板 / 顶板（打到底、顶）
+      g.add(box(w, .02, d, sm, 0, cY - .46, 0));                                               // 台面下隔板
+      for (let yy = cY + .42; yy < hh - .08; yy += .42) g.add(box(w, .02, d, sm, 0, yy, 0));    // 台面上各层
+      break;
+    }
+    case 'nicheupper': {     // 壁龛吊柜：贴墙吊在台面上方并打到顶（y0 = 柜底离地高）
+      const y0 = f.y0 ?? 1.18, hh = f.h ?? 1.6, sm = woodM(c), x1 = w/2;
+      g.add(box(.02, hh, d, darker(c,.85), x1 - .01, y0, 0));                                  // 背板
+      g.add(box(w, hh, .018, sm, 0, y0, -d/2 + .009), box(w, hh, .018, sm, 0, y0, d/2 - .009)); // 两侧板
+      g.add(box(w, .02, d, sm, 0, y0, 0), box(w, .02, d, sm, 0, y0 + hh - .02, 0));             // 底板 / 顶板
+      g.add(box(w, .02, d, sm, 0, y0 + hh/2, 0));                                               // 中间层板
       break;
     }
     case 'stove': {
