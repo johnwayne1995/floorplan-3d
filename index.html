@@ -2754,7 +2754,7 @@ function buildFurniture(f){
       const backM = mat(lighter(c,.06), {roughness:.65});
       // 连续外壳：西背板(x0) + 南背板(y6600) + 北端封板(y5070) + L 形底/顶板；拐角(0~600,6000~6600)内部不放任何隔板 → 两段内腔贯通
       g.add(slab(0,5070,0,6600, hh-.08,.08, backM));                 // 西背板（贴西墙）
-      g.add(slab(0,6600,2000,6600, hh-.08,.08, backM));               // 南背板（朝床侧）
+      g.add(slab(0,6600,1550,6600, hh-.08,.08, backM));               // 南背板（朝床侧）：止于 x1550，首饰岛段 x1550~2000 敞开不封
       g.add(slab(0,5070,600,5070, hh-.08,.08, cm));                   // 北端封板（靠主卫）
       g.add(slab(0,5070,600,6600,.02,0,darker(c,.88)), slab(600,6000,2000,6600,.02,0,darker(c,.88)));         // L 形底板（竖臂+横臂）
       g.add(slab(0,5070,600,6600,.02,hh-.02,darker(c,.9)), slab(600,6000,2000,6600,.02,hh-.02,darker(c,.9))); // L 形顶板
@@ -2783,7 +2783,7 @@ function buildFurniture(f){
       const deck = 1.05;                                                                    // 抽屉柜台面高度，上方通透
       oh.add(box(wO-.05,.02,dO-.07, cm, 0,.28,0));                                          // 岛体内底板
       for(const sd of [-1,1]) oh.add(box(.02,deck-.30,dO-.07, cm, sd*(wO-.07)/2,.30,0));     // 抽屉段东西侧板（底.30 顶到台面，不穿出台面）
-      oh.add(box(wO-.05,deck-.30,.02, backM, 0,.30,-(dO-.07)/2));                            // 抽屉段南侧背板（同上）
+      // 首饰岛南面（朝床）敞开：不设南侧背板，L 柜外壳南背板也已止于 x1550
       const nD = 5, y0 = .30, step = .15;
       for(let i=0;i<nD;i++){
         const y = y0 + i*step;
