@@ -937,8 +937,10 @@ function furnSVG(t,w,d,c,ex,f){
       let s = pa('M-1000 -765 H-400 V165 H1000 V765 H-1000 Z', c);                          // L 形轮廓
       s += ln(-400,-765,-400,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"'); // 西段折叠门（x=600 面）
       s += ln(-400,165,550,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"');   // 北段折叠门（y=6000 面）：只盖横臂开口 950，不伸进拐角
-      // 东端首饰岛：多层薄抽屉俯视示意，抽屉朝北（局部 y=165 面＝主卫方向）
-      for(let i=1;i<=7;i++) s += ln(560,165+i*83,985,165+i*83,'stroke="#a89b88" stroke-width="1.5" pointer-events="none"');
+      // 东端首饰岛：南半为半高薄抽屉，北半为通透挂衣区（挂杆东西向 + 挂衣）
+      for(let i=0;i<4;i++) s += ln(560,505+i*64,985,505+i*64,'stroke="#a89b88" stroke-width="1.5" pointer-events="none"');
+      s += ln(565,330,980,330,'stroke="#8b7f6e" stroke-width="2.5" pointer-events="none"');                        // 挂衣杆
+      for(let i=0;i<3;i++) s += rc(585+i*132,332,54,100,'#c9d6df','opacity=".55" pointer-events="none"');          // 挂着的衣物
       s += `<path d="M690 165 L775 95 L860 165" fill="none" stroke="#b3a58f" stroke-width="1.5" pointer-events="none"/>`; // 朝北开合方向
       return s;
     }
@@ -2773,20 +2775,30 @@ function buildFurniture(f){
       };
       bifold(seg(300,5535,270), M(930), 270);   // 西段（南北向，门朝东）
       bifold(seg(1075,6300,180), M(950), 180);  // 北段（东西向，门朝北）：只盖横臂开口 x600~1550=950，铰链端 x1550 不变
-      // 东端首饰岛（仍属一体 L 柜，非独立家具）：8 层薄抽屉，抽屉面朝局部 +z＝世界北（朝主卫）
+      // 东端首饰岛（仍属一体 L 柜，非独立家具）：下半 5 层薄抽屉朝北开，台面以上全开放挂衣，不做到顶
       const oh = seg(1775,6300,180), wO = M(450), dO = M(600);
       const jewelM = mat(lighter(c,.12),{roughness:.42}), feltM = fabric('#d8c4a8'), brassM = mat('#c9a15e',{metalness:.7,roughness:.3});
-      oh.add(box(wO-.05,.02,dO-.07, cm, 0,.28,0), box(wO-.05,.02,dO-.07, cm, 0,1.58,0));   // 岛体内底板 / 顶板
-      for(const s of [-1,1]) oh.add(box(.02,1.28,dO-.07, cm, s*(wO-.07)/2,.93,0));          // 东西侧板
-      oh.add(box(wO-.05,1.28,.02, backM, 0,.93,-(dO-.07)/2));                               // 南侧背板
-      const nD = 8, y0 = .32, step = .185;
+      const deck = 1.05;                                                                    // 抽屉柜台面高度，上方通透
+      oh.add(box(wO-.05,.02,dO-.07, cm, 0,.28,0));                                          // 岛体内底板
+      for(const sd of [-1,1]) oh.add(box(.02,deck-.30,dO-.07, cm, sd*(wO-.07)/2,(.30+deck)/2,0)); // 抽屉段东西侧板（只到台面）
+      oh.add(box(wO-.05,deck-.30,.02, backM, 0,(.30+deck)/2,-(dO-.07)/2));                  // 抽屉段南侧背板
+      const nD = 5, y0 = .30, step = .15;
       for(let i=0;i<nD;i++){
         const y = y0 + i*step;
-        oh.add(box(wO-.11,.12,dO-.14, feltM, 0,y+.06,-.015));                               // 抽屉内盒（绒布底）
-        oh.add(rbox(wO-.06,.145,.018, jewelM, 0,y+.073,dO/2-.014,.005));                    // 薄抽屉面板（朝北）
-        oh.add(box(.14,.012,.016, brassM, 0,y+.073,dO/2+.001));                             // 黄铜拉手
+        oh.add(box(wO-.11,.10,dO-.14, feltM, 0,y+.05,-.015));                               // 抽屉内盒（绒布底）
+        oh.add(rbox(wO-.06,.13,.018, jewelM, 0,y+.065,dO/2-.014,.005));                     // 薄抽屉面板（朝北）
+        oh.add(box(.14,.012,.016, brassM, 0,y+.065,dO/2+.001));                              // 黄铜拉手
       }
-      oh.add(rbox(wO,.025,dO, mat(lighter(c,.16),{roughness:.35}), 0,1.80,0,.006));          // 首饰岛台面
+      oh.add(rbox(wO,.025,dO, mat(lighter(c,.16),{roughness:.35}), 0,deck+.012,0,.006));     // 首饰岛台面（半高）
+      // 台面以上：开放挂衣区，挂杆东西向平行于朝北开口，衣物面朝北，无门无隔板 → 通透
+      oh.add(rod([-wO/2+.06,1.86,-.02],[wO/2-.06,1.86,-.02],.012,railM));                   // 挂衣杆（东西向）
+      const nH = 3, cloth = ['#c9d6df','#e8d5b5','#c3cbd6'];
+      for(let i=0;i<nH;i++){
+        const hx = -(wO-.13)/2 + (wO-.13)*i/(nH-1);
+        oh.add(rod([hx,1.86,-.02],[hx,1.72,.02],.004,railM));                               // 衣架钩
+        oh.add(rod([hx-.055,1.70,.02],[hx+.055,1.70,.02],.004,railM));                      // 衣架横杆（东西向）
+        oh.add(box(.12,.44,.03, fabric(cloth[i%cloth.length]), hx,1.46,.02));               // 挂着的衣物（面朝北，下摆高于台面）
+      }
       break;
     }
     case 'openhanger': {   // 次挂衣区：敞开（无门），东侧开放取放口、西侧与衣柜贯通；挂杆南北向(沿深度 z)
