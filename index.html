@@ -604,7 +604,8 @@ function defaultFurniture(){ return [
   // 西墙 x=6060，墙垛南端 y=9617。柜北侧与一字形沙发在 y=8917 相接。
   F('rug','地毯',7750,8147,2400,1700,270,'#d9cbb8'),
   F('modular','模块三人沙发',6500,7792,2250,880,270,'#e5d6bd',{split:true}),
-  F('coffeetable','茶几',7600,7692,850,480,270,'#e8dccb'),
+  F('sidetable','边几',6500,7067,500,500,0,'#d9c3a3'),   // 沙发北端（靠餐厅侧）扶手旁
+  F('coffeetable','茶几',7600,7692,700,400,270,'#e8dccb'),
   F('chest','四斗柜',6235,9267,700,350,270,'#c5a17b'),
   F('plant','大绿植',6970,9537,700,700,0,'#9dbb8c'),
   F('tvstand','电视柜',9060,7800,2200,400,90,'#e2cfb4'),
@@ -647,13 +648,13 @@ function defaultFurniture(){ return [
 
 function defaultState(){
   const rooms = {}; ROOMS.forEach(r => rooms[r.id] = {name:r.name, mat:r.mat});
-  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:52};
+  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:53};
 }
 
-const STORE = 'huxing-design-myhome-v47';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v48';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try {
-    const s = JSON.parse(localStorage.getItem(STORE));
+    const s = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('huxing-design-myhome-v47'));
     if (s && Array.isArray(s.furniture)){
       if (!s.layoutRev){
         // 只迁移仍与原默认方案相符的家具，保留已有 ID 和用户自定义布置。
@@ -710,6 +711,14 @@ function load(){
         const chair=s.furniture.find(f=>f.type==='armchair' && f.cx===3495 && f.cy===3400 && f.w===850 && f.d===850 && f.rot===90);
         if(chair) Object.assign(chair,{type:'sofabed',name:'沙发床'});
         s.layoutRev=52;
+      }
+      if(s.layoutRev>=52 && s.layoutRev<=54){
+        // 客厅：沙发北端扶手旁补圆边几，中间茶几由 850×480 缩小到 700×400
+        const tea=s.furniture.find(f=>f.type==='coffeetable' && f.cx===7600 && f.cy===7692 && f.w===850 && f.d===480 && f.rot===270);
+        if(tea) Object.assign(tea,{w:700,d:400});
+        const side=defaultFurniture().find(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067);
+        if(side && !s.furniture.some(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067)) s.furniture.push(side);
+        s.layoutRev=53;
       }
       const old = s.furniture.find(f => f.type==='dresser' && f.name==='梳妆台' && f.cx===2635 && f.cy===8917 && f.w===800 && f.d===450 && f.rot===90 && f.color==='#cbb79c');
       if (old) Object.assign(old, defaultFurniture().find(f => f.type==='foldVanity'), {id:old.id});
