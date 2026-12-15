@@ -310,6 +310,7 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
         <b data-en="Interior views">硬装 · 室内视角</b>
         <div class="finish-grid" id="interiors">
           <button class="btn" data-shot="living" data-en="Living">客厅</button>
+          <button class="btn" data-shot="media" data-en="TV wall">电视墙</button>
           <button class="btn" data-shot="entry" data-en="Entry">玄关</button>
           <button class="btn" data-shot="kitchen" data-en="Kitchen">餐厨</button>
           <button class="btn" data-shot="master" data-en="Master">主卧</button>
@@ -404,7 +405,7 @@ const NAMES_EN = {
   '双人床 1.8m':'Double Bed 1.8m', '双人床 1.5m':'Double Bed 1.5m', '单人床 1.3m':'Single Bed 1.3m', '双人床':'Double Bed', '单人床':'Single Bed', '婴儿床':'Crib',
   '床头柜':'Nightstand', '衣柜':'Wardrobe', '小衣柜':'Small Wardrobe', '梳妆台':'Dresser', '壁挂折叠梳妆台':'Folding vanity', '书桌':'Desk', '椅子':'Chair',
   '书架':'Bookshelf', '飘窗垫':'Bay Cushion', '三人沙发':'3-Seat Sofa', '双人沙发':'Loveseat', '转角沙发':'Corner Sofa',
-  '单人沙发':'Armchair', '懒人沙发':'Beanbag', '茶几':'Coffee Table', '边几':'Side Table', '电视柜':'TV Stand', '地毯':'Rug',
+  '单人沙发':'Armchair', '懒人沙发':'Beanbag', '茶几':'Coffee Table', '边几':'Side Table', '电视柜':'TV Stand', '电视墙':'TV wall', '地毯':'Rug',
   '鞋柜':'Shoe Cabinet', '玄关柜':'Entry Cabinet', '玄关高柜':'Entry Cabinet Tall', '落地灯':'Floor Lamp', '绿植':'Plant', '大绿植':'Large Plant',
   '餐桌':'Dining Table', '六人餐桌':'6-Seat Dining Table', '圆桌':'Round Table', '餐椅':'Dining Chair', '岛台':'Kitchen Island',
   '吧椅':'Bar Stool', '橱柜台面':'Kitchen Counter', '燃气灶':'Gas Stove', '水槽':'Sink', '冰箱':'Fridge', '餐边柜':'Sideboard',
@@ -534,7 +535,7 @@ const LIB = [
     ['modular','模块三人沙发',2250,880,'#e5d6bd'],
     ['sofa','三人沙发',2400,900,'#b7c4b0'],['sofa','双人沙发',1700,880,'#c3cbd6'],['cornersofa','转角沙发',2800,1700,'#b7c4b0'],
     ['armchair','单人沙发',850,850,'#d6b99a'],['beanbag','懒人沙发',800,800,'#e0b98f'],['coffeetable','茶几',1300,650,'#e8dccb'],
-    ['sidetable','边几',500,500,'#d9c3a3'],['tvstand','电视柜',2400,400,'#e2cfb4'],['rug','地毯',2400,1700,'#d9cbb8'],
+    ['sidetable','边几',500,500,'#d9c3a3'],['tvstand','电视柜',2400,400,'#e2cfb4'],['tvwall','电视墙',4600,400,'#b7a99c'],['rug','地毯',2400,1700,'#d9cbb8'],
     ['shoecab','鞋柜',1000,350,'#efe6d8'],['shoecab','玄关柜',1400,380,'#e6dccc'],['entrycab','玄关高柜',1400,350,'#c9ae8b'],['floorlamp','落地灯',450,450,'#3d3a34'],
     ['plant','绿植',500,500,'#a9c39b'],['plant','大绿植',700,700,'#9dbb8c']]},
   {cat:'餐厨', items:[
@@ -595,9 +596,8 @@ function defaultFurniture(){ return [
   F('opencloset','开放式衣柜',2285,4667,1330,600,180,'#e2cfb4'),
   // 主卫
   F('shower','淋浴房',950,2062,1100,1590,0,'#e4edf2'), F('toilet','马桶',350,3300,400,700,270,'#ffffff'), F('vanity','浴室柜',250,4200,900,500,270,'#eef1f3',{mirrorExt:850}),
-  // 餐厅：餐边柜贴客卫南墙，餐桌让出过道；冰箱南面靠东墙放一组展示酒柜（背板贴 x=9260 内墙面）
+  // 餐厅：餐边柜贴客卫南墙，冰箱南侧的展示区并入电视墙。
   F('cabinet','餐边柜',5510,4055,900,350,0,'#efe6d8',{topDecor:false}), F('table','餐桌',7060,4690,1400,800,0,'#e2cfb4'),
-  F('winecab','展示酒柜',9060,5150,900,400,90,'#7d5f45'),
   F('chair','餐椅',7535,4300,400,393,0,'#cfc6b8'), F('chair','餐椅',6585,4300,400,393,0,'#cfc6b8'),
   F('chair','餐椅',7540,5050,400,393,180,'#cfc6b8'), F('chair','餐椅',6590,5040,400,393,180,'#cfc6b8'),
   // 客厅：北端模块独立移动，靠斗柜的两座固定。
@@ -608,7 +608,8 @@ function defaultFurniture(){ return [
   F('coffeetable','茶几',7600,7692,700,400,270,'#e8dccb'),
   F('chest','四斗柜',6235,9267,700,350,270,'#c5a17b'),
   F('plant','大绿植',6970,9537,700,700,0,'#9dbb8c'),
-  F('tvstand','电视柜',9060,7800,2200,400,90,'#e2cfb4'),
+  // 朝东看，左为餐厅，右为阳台。沿墙从 4700 到 9300，避开两端墙垛。
+  F('tvwall','电视墙',9060,7000,4600,400,90),
   // 次卧：柜前净宽 600，床南侧距电钢琴 865
   F('bed','单人床 1.2m',4090,8070,1200,2000,270,'#e8d5b5'),
   // 次卧东墙整面珐琅板（磁吸白板 + 磁吸物件 + 涂鸦）：墙内表面 x=5860、主体 y6614–9317，
@@ -648,13 +649,13 @@ function defaultFurniture(){ return [
 
 function defaultState(){
   const rooms = {}; ROOMS.forEach(r => rooms[r.id] = {name:r.name, mat:r.mat});
-  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:53};
+  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:55};
 }
 
-const STORE = 'huxing-design-myhome-v48';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v49';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('huxing-design-myhome-v47'));
+    const s = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('huxing-design-myhome-v48') ?? localStorage.getItem('huxing-design-myhome-v47'));
     if (s && Array.isArray(s.furniture)){
       if (!s.layoutRev){
         // 只迁移仍与原默认方案相符的家具，保留已有 ID 和用户自定义布置。
@@ -712,14 +713,6 @@ function load(){
         if(chair) Object.assign(chair,{type:'sofabed',name:'沙发床'});
         s.layoutRev=52;
       }
-      if(s.layoutRev>=52 && s.layoutRev<=54){
-        // 客厅：沙发北端扶手旁补圆边几，中间茶几由 850×480 缩小到 700×400
-        const tea=s.furniture.find(f=>f.type==='coffeetable' && f.cx===7600 && f.cy===7692 && f.w===850 && f.d===480 && f.rot===270);
-        if(tea) Object.assign(tea,{w:700,d:400});
-        const side=defaultFurniture().find(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067);
-        if(side && !s.furniture.some(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067)) s.furniture.push(side);
-        s.layoutRev=53;
-      }
       const old = s.furniture.find(f => f.type==='dresser' && f.name==='梳妆台' && f.cx===2635 && f.cy===8917 && f.w===800 && f.d===450 && f.rot===90 && f.color==='#cbb79c');
       if (old) Object.assign(old, defaultFurniture().find(f => f.type==='foldVanity'), {id:old.id});
       return fixState(s);
@@ -729,6 +722,25 @@ function load(){
 }
 function fixState(s){
   const d = defaultState();
+  // 旧版独立酒柜与电视柜合为一组。只迁移原位、原尺寸的默认组合。
+  if(s.layoutRev===52 || s.layoutRev===53){
+    const east=(f,y,w)=>f.cx===9060 && f.cy===y && f.w===w && f.d===400 && f.rot===90;
+    const tv=s.furniture.find(f=>(f.type==='tvstand' && east(f,7800,2200)) ||
+      (f.type==='tvwall' && east(f,7750,2900)));
+    const wine=s.furniture.find(f=>f.type==='winecab' && east(f,5150,900));
+    if(tv && wine){
+      Object.assign(tv,d.furniture.find(f=>f.type==='tvwall'),{id:tv.id});
+      s.furniture.splice(s.furniture.indexOf(wine),1);
+    }
+  }
+  if(s.layoutRev>=52 && s.layoutRev<=54){
+    // 客厅：沙发北端扶手旁补圆边几，中间茶几由 850×480 缩小到 700×400
+    const tea=s.furniture.find(f=>f.type==='coffeetable' && f.cx===7600 && f.cy===7692 && f.w===850 && f.d===480 && f.rot===270);
+    if(tea) Object.assign(tea,{w:700,d:400});
+    const side=d.furniture.find(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067);
+    if(side && !s.furniture.some(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067)) s.furniture.push(side);
+  }
+  s.layoutRev=d.layoutRev;
   s.rooms = Object.assign(d.rooms, s.rooms || {});
   s.demolished = s.demolished || []; s.measures = s.measures || [];
   return s;
@@ -874,6 +886,15 @@ function furnSVG(t,w,d,c,ex,f){
     case 'baycushion': return rc(x,y,w,d,c,'rx="60"') + rc(x+60,y+80,w-120,Math.min(300,d*.2),'#fff','rx="60"') + rc(x+60,y+d-80-Math.min(300,d*.2),w-120,Math.min(300,d*.2),'#fff','rx="60"');
     case 'coffeetable': return rc(x,y,w,d,c,'rx="80"') + rc(x+60,y+60,w-120,d-120,shade(c,1.06),'rx="50"');
     case 'tvstand': return rc(x,y,w,d,c) + rc(x+w*.15,y+30,w*.7,55,'#3a3a3a');
+    case 'tvwall': {
+      // 和三维柜体共用 4600 × 400 的基准尺寸，原点在餐厅端靠墙角。
+      let s=rc(0,0,140,100,'#e3dacc') + rc(140,0,1180,400,'#b79368') +
+        rc(175,32,1110,338,'#f2e4ce') + rc(1320,0,3280,60,c) +
+        rc(1320,60,3170,316,'#f5efe6','rx="24"') + rc(1320,0,360,80,'#ded6cb');
+      for(let i=1;i<4;i++) s+=ln(1320+792.5*i,80,1320+792.5*i,376,'opacity=".45"');
+      s+=rc(2140,80,1660,48,'#262425','rx="5"');
+      return `<g transform="translate(${x} ${y}) scale(${w/4600} ${d/400})">${s}</g>`;
+    }
     case 'rug': return rc(x,y,w,d,c,'rx="40" fill-opacity=".6"') + rc(x+90,y+90,w-180,d-180,'none','rx="30" stroke-dasharray="3 3" opacity=".6"');
     case 'plant': {
       let s = `<circle r="${m/2}" fill="${c}" fill-opacity=".85" ${ST}/>`;
@@ -1103,7 +1124,7 @@ function furnSVG(t,w,d,c,ex,f){
 }
 
 /* ======================= 渲染 ======================= */
-const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage','nicheupper','openhanger','lwardrobe'];
+const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage','nicheupper','openhanger','lwardrobe','tvwall'];
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
@@ -2043,7 +2064,9 @@ function init(){
   });
   new ResizeObserver(() => {
     renderer.setSize(SW(), SH()); labelRenderer.setSize(SW(), SH());
-    camera.aspect = SW()/SH(); camera.updateProjectionMatrix();
+    camera.aspect = SW()/SH();
+    if(document.querySelector('[data-shot="media"][aria-pressed="true"]')) camera.fov=mediaFov();
+    camera.updateProjectionMatrix();
   }).observe(stage);
   bindUI();
 }
@@ -2277,6 +2300,176 @@ function buildMirrorCabinet(g,span,center,bz,finish){
   },center,1.575,front+.009);
   for(let i=-1;i<=1;i++) g.add(box(.005,.838,.003,'#637078',center+i*pitch,1.156,front+.01));
 }
+// 客厅东墙。纹理只生成一次，柜门使用相邻的纹理片段，保持石纹连续。
+const mediaMaterials=new Map();
+function mediaFinish(kind){
+  if(mediaMaterials.has(kind)) return mediaMaterials.get(kind);
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d'), rnd=rng(156);
+  const n=512;
+  canvas.width=canvas.height=n;
+  if(kind==='screen'){
+    const glass=ctx.createLinearGradient(0,0,n,90);
+    for(const [p,c] of [[0,'#100f0f'],[.16,'#1b1919'],[.22,'#100f0f'],[.73,'#191716'],[.82,'#292624'],[1,'#141212']]) glass.addColorStop(p,c);
+    ctx.fillStyle=glass; ctx.fillRect(0,0,n,n);
+    ctx.fillStyle='rgba(255,244,223,.03)';
+    for(const x of [33,345,407,448]) ctx.fillRect(x,0,14,n);
+  }else if(kind==='clock'){
+    ctx.fillStyle='#211f1d';ctx.fillRect(0,0,n,n);
+    ctx.scale(1,2.5);ctx.fillStyle='#ffead1';ctx.font='132px monospace';
+    ctx.textAlign='center';ctx.fillText('22:10',n/2,149);
+  }else if(kind==='wash' || kind==='shelf'){
+    // 展示层板下方的线光和天花射灯的扇形光斑。
+    const shelf=kind==='shelf', pix=ctx.createImageData(n,n);
+    for(let j=0;j<n;j++) for(let i=0;i<n;i++){
+      const x=i/n-.5, y=j/n;
+      const k=shelf ? Math.exp(-y*2.6)*(1-.65*Math.pow(2*x,6)) :
+        Math.exp(-Math.pow(x/(.095+y*.34),2)-y*2.9)*Math.min(1,y*6);
+      pix.data.set([255,255,255,255*k*(1-Math.pow(y,4))],4*(j*n+i));
+    }
+    ctx.putImageData(pix,0,0);
+  }else{
+    const burl=kind==='burl', pix=ctx.createImageData(n,n);
+    const field=Float32Array.from({length:256*256+1},()=>rnd()-.5);
+    const mix=(a,b,t)=>a+(b-a)*t, fade=t=>t*t*(3-2*t);
+    function noise(x,y){
+      const i=Math.floor(x),j=Math.floor(y),a=fade(x-i),b=fade(y-j);
+      const p=((j&255)<<8)+(i&255),q=(((j+1)&255)<<8)+(i&255);
+      return mix(mix(field[p],field[p+1],a),mix(field[q],field[q+1],a),b);
+    }
+    for(let j=0;j<n;j++) for(let i=0;i<n;i++){
+      const x=i/n*(burl?14:2.6),y=j/n*(burl?11:17);
+      const u=x+.83*noise(x+5,y)+.27*noise(x*4,y*4)+.086*noise(x*13,y*13);
+      const v=y+.87*noise(x,y+7)+.19*noise(x*6,y*6)+.06*noise(x*24,y*24);
+      const m=noise(u,v), f=noise(2*u+8,2*v)+.48*noise(8*u,8*v);
+      const vein=Math.exp(-Math.abs(m+.31*f)*(burl?24:40));
+      const k=(burl?70:16)*m+(burl?64:19)*f-66*vein+(rnd()-.5)*(burl?37:9);
+      pix.data.set(burl?[180+k,151+k*.91,107+k*.74,255]:[235+k,229+k,219+k,255],4*(j*n+i));
+    }
+    ctx.putImageData(pix,0,0);
+  }
+  const map=new THREE.CanvasTexture(canvas);
+  map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+  let m;
+  if(kind==='wash' || kind==='shelf'){
+    m=new THREE.MeshBasicMaterial({map,color:0xffd399,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+    m.visible=circuits.cove; m.opacity=kind==='wash' ? .17 : .38;
+  }else if(kind==='clock' || kind==='screen'){
+    m=new THREE.MeshBasicMaterial({map,toneMapped:false});
+  }else{
+    m=new THREE.MeshStandardMaterial({map,roughness:.42});
+  }
+  mediaMaterials.set(kind,m);
+  return m;
+}
+function buildTVWall(root,w,d,h,c){
+  // 局部 X 从餐厅指向阳台，Z 从墙面朝沙发。整体只占原柜深 400 mm。
+  const g=new THREE.Group();
+  g.position.set(-w/2,0,-d/2);g.scale.set(w/4.6,h/2.6,d/.4);root.add(g);
+  const cream=mat('#f4ede2',{roughness:.46}), bronze=mat('#b28a57',{metalness:.68,roughness:.34});
+  const shadow=mat('#48382b'), marble=mediaFinish('marble'), oak=mat('#ecdbc4');
+  function lightPatch(type,x,y,z,width,height){
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(width,height),mediaFinish(type));
+    p.position.set(x,y+height/2,z);p.raycast=()=>{};g.add(p);
+  }
+  // 电视区三块主板加阳台端圆角收口。
+  g.add(box(2.92,2.6,.038,darker(c,.61),3.14,0,.019));
+  const bounds=[1.68,2.48,3.46,4.38,4.6];
+  for(let i=1;i<bounds.length;i++){
+    const a=bounds[i-1], b=bounds[i];
+    g.add(box(b-a-.008,2.6,.023,c,(a+b)/2,0,.0495));
+    if(i>1) g.add(box(.003,2.6,.006,darker(c,.88),a,0,.059));
+  }
+  g.add(rbox(.088,2.6,.137,c,4.556,0,.069,.042),box(2.85,.047,.014,shadow,3.105,0,.067));
+  for(const x of [2.18,3.93]){
+    lightPatch('wash',x,.45,.063,1.32,2.145);
+    g.add(cyl(.037,.037,.008,bronze,x,2.59,.245),cyl(.029,.029,.006,led.cove,x,2.585,.245));
+  }
+  // 左侧窄石材收口，展示柜与电视间为浅色竖槽石材。
+  g.add(box(.14,2.6,.10,marble,.07,0,.05),box(.36,2.6,.073,marble,1.5,0,.0365));
+  for(let i=0;i<18;i++) g.add(box(.003,2.6,.003,'#b4a99d',1.33+.02*i,0,.074));
+  // 低地柜，细黑拉槽贯穿四扇柜门，最右端圆角。
+  g.add(rbox(3.11,.04,.246,shadow,2.905,0,.202,.008),
+    box(3.13,.239,.272,cream,2.89,.035,.216),
+    box(3.15,.022,.29,'#302923',2.897,.264,.224),
+    rbox(3.17,.027,.31,cream,2.905,.286,.221,.009));
+  for(let i=0;i<4;i++) g.add(rbox(.7875,.24,.029,cream,1.71625+i*.7925,.024,.361,.005));
+  g.add(rbox(.067,.272,.305,cream,4.462,.015,.222,.029));
+  // 约 75 英寸，薄金属边框。屏幕中心对齐中间护墙板。
+  const tw=1.66,th=tw*9/16;
+  g.add(box(.6,.36,.025,blackMetal(),2.97,1.04,.073),
+    rbox(tw+.024,th+.026,.036,hwMat(),2.97,1.23-th/2-.013,.102,.008),
+    box(tw+.019,th+.022,.005,'#100f0f',2.97,1.23-th/2-.011,.121),
+    box(tw,th,.003,mediaFinish('screen'),2.97,1.23-th/2,.125));
+  // 通顶展示柜，石纹双门封闭底柜，米白侧板和台面。
+  const mid=.73;
+  g.add(box(1.18,2.6,.028,oak,mid,0,.014),
+    box(1.16,.95,.365,shadow,mid,.025,.1825),
+    box(1.11,.04,.3,shadow,mid,0,.18),
+    rbox(1.18,.025,.39,cream,mid,.975,.202,.007),
+    box(1.18,.035,.39,cream,mid,2.565,.202));
+  for(const side of [-1,1]){
+    const door=box(.577,.939,.029,mediaFinish('burl'),mid+side*.291,.028,.381);
+    const uv=door.geometry.attributes.uv;
+    for(let i=0;i<uv.count;i++) uv.setX(i,uv.getX(i)*.5+(side>0 ? .5 : 0));
+    g.add(door,rbox(.036,2.6,.395,cream,mid+side*.572,0,.2,.009),
+      cyl(.006,.006,1.565,bronze,mid+side*.442,1,.302,14));
+  }
+  for(const y of [1.535,1.966]){
+    g.add(rbox(.986,.016,.302,bronze,mid,y-.022,.193,.006),
+      rbox(.948,.019,.293,cream,mid,y-.019,.19,.006),
+      box(.78,.007,.012,led.cove,mid,y-.029,.268));
+  }
+  g.add(cyl(.045,.045,.008,bronze,mid,2.555,.23),cyl(.036,.036,.006,led.cove,mid,2.551,.23));
+  lightPatch('wash',mid,1.972,.03,1.10,.58);
+  lightPatch('shelf',mid,1.535,.03,1.1,.40);
+  lightPatch('shelf',mid,1,.03,1.1,.505);
+  dressTVWall(g,cream,bronze);
+}
+function dressTVWall(g,cream,bronze){
+  // 从左向右摆放，和参考图的花器、台灯、书组位置相反。
+  const umber=mat('#4e382b',{roughness:.64}), sand=mat('#c69762',{roughness:.54});
+  const books=(x,y)=>{
+    for(let i=0;i<3;i++) g.add(rot(box(.286-.019*i,.029,.18,[cream,umber,'#e0d4c0'][i],x+.009*i,y+.029*i,.195),0,(i-1)*.065));
+  };
+  books(.51,1);books(.795,1.535);
+  g.add(box(.181,.072,.062,blackMetal(),.804,1.622,.223),
+    box(.178,.069,.002,mediaFinish('clock'),.804,1.622,.255),
+    lathe([[0,0],[.035,0],[.07,.153],[.064,.189],[.016,.228],[.014,.26]],sand,.524,1.966,.2),
+    lathe([[0,0],[.068,0],[.104,.062],[.1,.132],[.068,.173],[.031,.184]],umber,.829,1.966,.184),
+    cyl(.018,.018,.098,bronze,.829,2.15,.184),
+    lathe([[.16,0],[.074,.131],[.072,.136]],glowMat('#f8eddb','#ffdaa2',.32),.829,2.201,.184));
+  const pottery=mat('#f6f0e6',{roughness:.36});
+  g.add(blob(.088,.076,.086,pottery,.925,1.075,.209),cyl(.032,.04,.07,pottery,.925,1.105,.209));
+  for(let i=0;i<15;i++){
+    const a=i*2.4, r=.103*Math.sqrt(i/15), x=.925+Math.sin(a)*r, z=.209+Math.cos(a)*r, y=1.295-r*.64;
+    g.add(rod([.925,1.165,.209],[x,y,z],.003,'#776446'));
+    for(let k=0;k<5;k++){
+      const b=k*1.257+a;
+      g.add(rot(blob(.016,.032,.019,['#a86557','#cb8871','#9f6253','#d9a28b'][(i+k)%4],
+        x+.022*Math.sin(b),y+.022*Math.cos(b),z+.005*k,10),.35,0,-b));
+    }
+  }
+  // 地柜上的抛光金属人物、细口花器与小鸟。
+  const alloy=mat('#e6e0d8',{metalness:.69,roughness:.19});
+  g.add(box(.311,.019,.204,hwMat(),1.57,.313,.217),
+    tube([[1.42,.333,.235],[1.52,.52,.215],[1.567,.797,.208],[1.56,1.014,.215]],.019,alloy),
+    tube([[1.694,.333,.206],[1.6,.549,.218],[1.554,.812,.227],[1.603,1.014,.216]],.018,alloy),
+    lathe([[.047,0],[.069,.054],[.046,.167],[.081,.306],[.036,.336],[.023,.377]],alloy,1.578,.961,.216),
+    blob(.053,.078,.054,alloy,1.577,1.39,.218),
+    rot(cyl(.045,.057,.046,bronze,1.572,1.437,.22),0,0,-.22),
+    tube([[1.516,1.263,.216],[1.454,1.134,.222],[1.4,1.341,.224]],.014,alloy),
+    rot(box(.064,.088,.046,umber,1.394,1.334,.222),0,0,.32),
+    tube([[1.64,1.261,.218],[1.691,1.157,.239],[1.552,1.132,.29]],.014,alloy),
+    lathe([[0,0],[.047,0],[.031,.042],[.124,.102],[.056,.131],[.017,.19]],bronze,2.915,.313,.222));
+  for(let i=0;i<3;i++){
+    const x=2.84+.065*i,y=.63-.036*i;
+    g.add(rod([2.915,.491,.222],[x,y,.22],.002,umber),blob(.036,.033,.031,'#989377',x,y,.22,12));
+  }
+  g.add(rot(blob(.072,.033,.032,bronze,3.86,.36,.23),0,0,-.4),
+    blob(.026,.029,.023,bronze,3.81,.407,.23),rod([3.805,.41,.23],[3.763,.406,.23],.013,bronze,.001),
+    rod([3.88,.358,.23],[3.97,.34,.23],.02,bronze,.004));
+}
+
 function buildFurniture(f){
   const g = new THREE.Group(), w = M(f.w), d = M(f.d), c = f.color || '#ddd', bz = -d/2, R = rng(Math.round(f.w*7 + f.d*13 + f.cx + f.cy));
   switch (f.type){
@@ -2827,6 +3020,9 @@ function buildFurniture(f){
       g.add(box(.25, .035, .18, '#a9433b', -w/2 + .3, .5, 0), box(.22, .03, .16, '#e6dccd', -w/2 + .3, .535, 0));
       break;
     }
+    case 'tvwall':
+      buildTVWall(g,w,d,f.h??2.6,c);
+      break;
     case 'rug':
       [[w, d, .01, c, 0], [w - .16, d - .16, .002, darker(c, .82), .01], [w - .26, d - .26, .002, lighter(c, .12), .0115]].forEach(([a, b, h, cc, y]) => {
         const r = box(a, h, b, mat(cc, {roughness:1}), 0, y + .002); r.castShadow = false; g.add(r);
@@ -3779,7 +3975,7 @@ function finishMat(kind){
   finishMaps.set(kind,material);return material;
 }
 function wallDetails(){
-  const top=opt.cut, oak=finishMat('oak'), linen=mat('#e2d8c9'), seam=mat('#978674');
+  const top=opt.cut, linen=mat('#e2d8c9'), seam=mat('#978674');
   // 墙面饰层以内表面为准，柜背处不额外占用房间净宽。
   function skin(x,z0,z1,side,materials,base=0,upper=top){
     const pitch=M(z1-z0)/materials.length,h=Math.min(upper,top)-base;
@@ -3789,13 +3985,11 @@ function wallDetails(){
     materials.forEach((m,i)=>archUp.add(box(.003,h,pitch-.005,m,wx(x)+side*.003,base,wz(z0)+(i+.5)*pitch)));
   }
   skin(6060,wallPresent(6060,6470)?6170:6614,9317,1,Array(5).fill(linen),.87);
-  skin(9260,5600,9317,-1,[oak,linen,linen,linen,linen,linen],.51);
   skin(0,6600,9317,1,Array(4).fill(mat('#cbbcaa')),1.08);
   skin(3090,6870,9317,1,Array(4).fill(linen),1.08);
   const bar=(x,z,y,length,m)=>{if(top>y) archUp.add(box(.018,.016,length,m,wx(x),y,wz(z)));};
   bar(13,7950,1.165,2.59,led.cove);
   bar(3101,8070,1.165,2.22,led.cove);
-  bar(9248,7770,.55,2.12,led.cove);
   bar(5817,7930,2.49,2.48,led.task);
   if(wallPresent(1620,2050)) bar(1630,2050,1.65,1.1,led.task);
   bar(5475,10070,1.47,.64,led.task);
@@ -3857,6 +4051,7 @@ const interiors={
   balcony:[7160,1.49,10800,7700,1.21,6590,69],
   dining:[7930,1.50,6110,6990,1.02,3440,78],
   living:[7740,1.49,5260,7600,1.29,8480,65],
+  media:[6160,1.32,7000,9170,1.27,7000,59],
   entry:[7650,1.52,5130,7970,1.28,1580,70],
   kitchen:[7330,1.55,3660,6250,1.21,1340,80],
   master:[2570,1.49,6940,880,1.17,8250,82],
@@ -3865,6 +4060,10 @@ const interiors={
   mbath:[1410,1.48,3910,170,1.15,3775,94],
   gbath:[4250,1.48,3150,5580,1.15,3030,88]
 };
+function mediaFov(){
+  // 近侧柜面距镜头约 2.7 m，窄屏也留出两端收口。
+  return Math.max(interiors.media[6],THREE.MathUtils.radToDeg(2*Math.atan(.94/camera.aspect)));
+}
 function viewAngle(angle=FOV){
   stage.classList.toggle('indoor',angle!==FOV);
   camera.fov=angle;camera.updateProjectionMatrix();
@@ -3882,7 +4081,7 @@ function roomPhoto(key){
     entry.pivot.rotation.y=entry.cur=entry.a0;
   }
   const [x,h,z,tx,th,tz,fov]=interiors[key];
-  viewAngle(fov);
+  viewAngle(key==='media'?mediaFov():fov);
   orbit.target.set(wx(tx),th,wz(tz));camera.position.set(wx(x),h,wz(z));orbit.update();
   document.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shot===key)));
 }
@@ -4033,6 +4232,10 @@ function applyLight(){
     o.intensity = level*(opt.night?1:.26);
   });
   floorLight.visible=circuits.path;
+  for(const k of ['wash','shelf']){
+    const glow=mediaMaterials.get(k);
+    if(glow) glow.visible=circuits.cove;
+  }
   floorLight.opacity=opt.night ? .33 : .1;
   furnG.traverse(o=>{if(o.userData.taskLight) o.intensity=circuits.task ? .105 : 0;});
   for(const [name,m] of Object.entries(led)){
