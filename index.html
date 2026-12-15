@@ -312,6 +312,7 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
           <button class="btn" data-shot="living" data-en="Living">客厅</button>
           <button class="btn" data-shot="media" data-en="TV wall">电视墙</button>
           <button class="btn" data-shot="entry" data-en="Entry">玄关</button>
+          <button class="btn" data-shot="floor" data-en="Entry tiles">玄关拼花</button>
           <button class="btn" data-shot="kitchen" data-en="Kitchen">餐厨</button>
           <button class="btn" data-shot="master" data-en="Master">主卧</button>
           <button class="btn" data-shot="study" data-en="Study">书房</button>
@@ -399,6 +400,7 @@ const NAMES_EN = {
   '玄关':'Foyer', '书房':'Study', '次卧':'Bedroom 2', '阳台':'Balcony', '内嵌冰箱':'Built-in Fridge',
   '洗烘叠放':'Stacked Washer-Dryer', '挂衣区':'Hanging Rail', '脏衣篮':'Laundry Hamper', '吊柜':'Wall Cabinet', '马克杯壁柜':'Mug Shelf',
   '开放式衣柜':'Open Closet', '沙发床':'Sofa Bed', '收纳柜':'Utility Cabinet', '扫地机器人':'Robot Vacuum',
+  '浅橡木鱼骨拼':'Light oak chevron',
   '橡木地板':'Oak Flooring', '胡桃木地板':'Walnut Flooring', '800 地砖':'800 Tile', '600 地砖':'600 Tile', '大理石':'Marble',
   '300 防滑砖':'300 Anti-slip Tile', '水磨石':'Terrazzo', '满铺地毯':'Wall-to-wall Carpet',
   '卧室':'Bedroom', '餐厨':'Dining & Kitchen', '卫浴':'Bathroom', '家电':'Appliances', '书房 · 休闲':'Study & Leisure',
@@ -498,25 +500,37 @@ const ROOMS = [
   // 厨房：西侧绕开 600×720 柱；东北角门垛取消后地面补到玄关边界 x=7610、与餐厅同以 y=3850 收边
   {id:'kitchen', name:'厨房', poly:[[6560,3850],[6560,3010],[5960,3010],[5960,0],[7610,0],[7610,3850]], mat:'tile600', at:[6985,2300]},
   {id:'gbath', name:'客卫浴', poly:[[5760,3780],[4160,3780],[4160,1267],[5760,1267]], mat:'antislip', at:[4710,2700]},
-  {id:'study', name:'书房', poly:[[3920,4967],[1620,4967],[1620,1267],[3920,1267]], mat:'wood', at:[2595,1650]},
+  {id:'study', name:'书房', poly:[[3920,4967],[1620,4967],[1620,1267],[3920,1267]], mat:'chevron', at:[2595,1650]},
   {id:'mbath', name:'主卫浴', poly:[[1500,4967],[0,4967],[0,1868],[400,1868],[400,1267],[1500,1267]], mat:'antislip', at:[910,2700]},
   {id:'dining', name:'餐厅', poly:[[9660,4668],[9260,4668],[9260,6170],[5960,6170],[5960,3850],[9660,3850]], mat:'tile800', at:[8560,5100]},
   // 过道：主卧门改到书房门同一道墙后，过道西端止于 x=4160
   {id:'hall', name:'过道', poly:[[5960,6170],[4160,6170],[4160,3880],[5960,3880]], mat:'tile800', at:[4960,5200]},
   {id:'living', name:'客厅', poly:[[9260,9317],[8660,9317],[8660,9617],[6060,9617],[6060,6170],[9260,6170]], mat:'tile800', at:[7760,6430]},
-  {id:'bed2', name:'次卧', poly:[[5860,9317],[5227,9317],[5227,9910],[3090,9910],[3090,6270],[5860,6270]], mat:'wood', at:[5210,7250]},
+  {id:'bed2', name:'次卧', poly:[[5860,9317],[5227,9317],[5227,9910],[3090,9910],[3090,6270],[5860,6270]], mat:'chevron', at:[5210,7250]},
   // 主卧：更衣区东侧延伸到书房门那条墙线（x=3920），形成进门小过厅，主卧门与书房门同墙并列
-  {id:'master', name:'主卧室', poly:[[2860,9317],[2360,9317],[2360,9910],[310,9910],[310,9317],[0,9317],[0,5067],[3920,5067],[3920,6170],[3090,6170],[3090,9317]], mat:'wood', at:[2400,7700]},
+  {id:'master', name:'主卧室', poly:[[2860,9317],[2360,9317],[2360,9910],[310,9910],[310,9317],[0,9317],[0,5067],[3920,5067],[3920,6170],[3090,6170],[3090,9317]], mat:'chevron', at:[2400,7700]},
   // 阳台：800 地砖与客厅通铺（同一材质、无门槛石），地面与客厅连续
   {id:'balcony', name:'阳台', poly:[[9260,11127],[5460,11127],[5460,9617],[9260,9617]], mat:'tile800', at:[6960,10500]},
 ];
+// 样板房拼花范围为模型估算，单位 mm。平面图和实景共用同一图案。
+const floorInsets={
+  foyer:{x:7735,y:110,w:1000,d:3600,base:'tile800'},
+  mbath:{x:570,y:3040,w:800,d:1800,base:'antislip'}
+};
+function floorInset(id){
+  const a=floorInsets[id], room=state.rooms[id];
+  return a && room.mat===a.base && room.inlay!==false ? a : null;
+}
+const starPath='M0 100 A100 100 0 0 0 100 0 A100 100 0 0 0 200 100 A100 100 0 0 0 100 200 A100 100 0 0 0 0 100Z';
+const flowerColors=['#b4aca5','#faf5eb','#88817b'];
 const MATS = {
+  chevron: {name:'浅橡木鱼骨拼', price:320, sw:'#d5bfa7'},
   wood:    {name:'橡木地板', price:320, sw:'#d8b88a'},
   walnut:  {name:'胡桃木地板', price:380, sw:'#9b7250'},
-  tile800: {name:'800 地砖', price:220, sw:'#ebe6dc'},
-  tile600: {name:'600 地砖', price:160, sw:'#dfe3e1'},
+  tile800: {name:'800 地砖', price:220, sw:'#e2d8cc'},
+  tile600: {name:'600 地砖', price:160, sw:'#d9cec0'},
   marble:  {name:'大理石', price:650, sw:'#f1eee8'},
-  antislip:{name:'300 防滑砖', price:140, sw:'#d3d8d4'},
+  antislip:{name:'300 防滑砖', price:140, sw:'#dcd4ca'},
   terrazzo:{name:'水磨石', price:280, sw:'#e6dfd3'},
   carpet:  {name:'满铺地毯', price:200, sw:'#c9c3d3'},
 };
@@ -649,7 +663,7 @@ function defaultFurniture(){ return [
 
 function defaultState(){
   const rooms = {}; ROOMS.forEach(r => rooms[r.id] = {name:r.name, mat:r.mat});
-  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:55};
+  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:56};
 }
 
 const STORE = 'huxing-design-myhome-v49';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
@@ -740,6 +754,9 @@ function fixState(s){
     const side=d.furniture.find(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067);
     if(side && !s.furniture.some(f=>f.type==='sidetable' && f.cx===6500 && f.cy===7067)) s.furniture.push(side);
   }
+  if(s.layoutRev<=55){
+    for(const id of ['master','study','bed2']) if(s.rooms?.[id]?.mat==='wood') s.rooms[id].mat='chevron';
+  }
   s.layoutRev=d.layoutRev;
   s.rooms = Object.assign(d.rooms, s.rooms || {});
   s.demolished = s.demolished || []; s.measures = s.measures || [];
@@ -789,11 +806,16 @@ function buildDefs(){
       <rect width="1800" height="360" fill="${base}"/>
       <path d="M0 0H1800M0 180H1800M1200 0V180M600 180V360" stroke="${line}" stroke-width="10"/>
       <path d="M100 70Q500 60 900 85T1700 75M200 260Q700 250 1100 275T1750 262" stroke="${line}" stroke-width="5" fill="none" opacity=".45"/></pattern>`;
-  const tile = (id,size,base,line) => `<pattern id="m-${id}" patternUnits="userSpaceOnUse" width="${size}" height="${size}">
+  const tile = (id,size,base,line) => `<pattern id="m-${id}" patternUnits="userSpaceOnUse" x="${id==='tile800'?6060:0}" y="${id==='tile800'?9317:0}" width="${size}" height="${size}">
       <rect width="${size}" height="${size}" fill="${base}"/><path d="M0 0H${size}M0 0V${size}" stroke="${line}" stroke-width="10"/></pattern>`;
   $('#defs').innerHTML =
+    `<pattern id="m-chevron" patternUnits="userSpaceOnUse" width="800" height="160">
+      <rect width="800" height="160" fill="#dec9b1"/><rect width="400" height="160" fill="#d5bfa7"/>
+      <path d="M0 0V160 M400 0V160 M0 0L400 400L800 0 M0 -160L400 240L800 -160 M0 -320L400 80L800 -320" stroke="#b99e84" fill="none" stroke-width="6"/></pattern>
+    <pattern id="m-flower" patternUnits="userSpaceOnUse" width="200" height="200">
+      <rect width="200" height="200" fill="${flowerColors[0]}"/><circle cx="100" cy="100" r="100" fill="${flowerColors[1]}"/><path fill="${flowerColors[2]}" d="${starPath}"/></pattern>` +
     plank('wood','#dcc09a','#bf9d70') + plank('walnut','#a57c56','#80593a') +
-    tile('tile800',800,'#ece7de','#d3cabb') + tile('tile600',600,'#e2e6e3','#c4cbc6') + tile('antislip',300,'#d6dbd7','#b3bab4') +
+    tile('tile800',800,'#e8dfd4','#c7bcad') + tile('tile600',600,'#dfd5c8','#c2b7a9') + tile('antislip',300,'#e0d8cf','#beb2a5') +
     `<pattern id="m-marble" patternUnits="userSpaceOnUse" width="1200" height="1200">
       <rect width="1200" height="1200" fill="#f3f0ea"/><path d="M0 0H1200M0 0V1200" stroke="#dcd5c8" stroke-width="10"/>
       <path d="M-50 300C250 260 380 520 700 470S1100 640 1260 600M200 1200C300 950 520 980 640 820" stroke="#d6cfc2" stroke-width="12" fill="none"/></pattern>
@@ -1128,6 +1150,10 @@ const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
+  for(const id of Object.keys(floorInsets)){
+    const a=floorInset(id);
+    if(a) s+=`<rect transform="translate(${a.x} ${a.y})" width="${a.w}" height="${a.d}" fill="url(#m-flower)" stroke="#817268" stroke-width="12" pointer-events="none"/>`;
+  }
   const sill = ([a,b,c,d]) => `<rect x="${a}" y="${b}" width="${c-a}" height="${d-b}" fill="#e2dacb" stroke="#b9b0a0" stroke-width="1" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
   DOORS.forEach(d => s += sill(d.rect)); SLIDES.forEach(d => s += sill(d.rect));
   $('#gRooms').innerHTML = s;
@@ -1449,6 +1475,7 @@ function roomPanel(r){
       <div><small>${tr('进深','Depth')}</small><span class="big">${y1-y0}</span> mm</div></div>
     <div class="muted">${tr(`墙面面积（层高 2.8m，未扣门窗）约 ${fmt(perim(r.poly)*2.8,1)} m²`, `Wall area (2.8m ceiling, openings not deducted) ≈ ${fmt(perim(r.poly)*2.8,1)} m²`)}</div></section>
   <section><h3>${tr('地面材料','Flooring')}</h3><div class="mats">${mats}</div>
+    ${floorInsets[r.id]?.base===st.mat ? `<label><input type="checkbox" id="inlay" ${st.inlay!==false?'checked':''}> ${tr('灰白拼花（未单独计价）','Floral inlay (not separately priced)')}</label>` : ''}
     <div class="total"><span>${tr('材料估价','Estimated cost')}</span><b>¥${Math.round(a*MATS[st.mat].price*1.05).toLocaleString()}</b></div></section>
   <section><h3>${tr('房间内家具','Furniture in room')} <small>${tr(`${inside.length} 件`, `${inside.length} items`)}</small></h3>
     <table>${inside.map(f => `<tr class="click" data-fid="${f.id}"><td>${esc(nm(f.name))}</td><td class="r muted">${f.w}×${f.d}</td></tr>`).join('') || `<tr><td class="muted">${tr('暂无','None')}</td></tr>`}</table>
@@ -1458,6 +1485,7 @@ function bindRoomPanel(){
   const id = ui.sel.id;
   $('#rName').onchange = e => mutate(() => state.rooms[id].name = e.target.value.trim() || state.rooms[id].name);
   document.querySelectorAll('#panel [data-mat]').forEach(b => b.onclick = () => mutate(() => state.rooms[id].mat = b.dataset.mat));
+  if($('#inlay')) $('#inlay').onchange=e=>mutate(()=>state.rooms[id].inlay=e.target.checked);
   document.querySelectorAll('#panel tr[data-fid]').forEach(tr => tr.onclick = () => select({kind:'furn', id:tr.dataset.fid}));
   $('#back').onclick = () => select(null);
 }
@@ -2089,19 +2117,104 @@ const rgbK = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => 
 // 地面贴图按真实尺寸平铺（UV 单位 = 米）
 const TEX = {
   wood:{sx:1.8, sy:.36, base:'#d6b58a', rough:.55}, walnut:{sx:1.8, sy:.36, base:'#9a6f4b', rough:.5},
-  tile800:{sx:.8, sy:.8, base:'#ebe6dd', grout:'#cfc6b7', rough:.3}, tile600:{sx:.6, sy:.6, base:'#dfe3e0', grout:'#bfc6c1', rough:.35},
-  antislip:{sx:.3, sy:.3, base:'#d3d8d4', grout:'#aab2ac', rough:.8}, marble:{sx:1.2, sy:1.2, base:'#f2efe9', grout:'#d9d2c4', rough:.18},
+  tile800:{sx:3.2,sy:3.2,tiles:4,base:'#e0d6ca',grout:'#b4a697',rough:.22},
+  tile600:{sx:1.8,sy:1.8,tiles:3,base:'#d8cec0',grout:'#b9afa2',rough:.44},
+  chevron:{sx:1.6,sy:1.6,base:'#d6bda4',rough:.52},
+  flower:{sx:.2,sy:.2,base:'#f9f1e4',rough:.43},
+  showerStone:{sx:1,sy:1,base:'#96938f',rough:.72,slab:true},
+  antislip:{sx:1.2,sy:1.2,tiles:4,base:'#ddd5ca',grout:'#bfb3a7',rough:.68},
+  marble:{sx:1.2, sy:1.2, base:'#f2efe9', grout:'#d9d2c4', rough:.18},
   terrazzo:{sx:.5, sy:.5, base:'#e6dfd3', rough:.4}, carpet:{sx:.3, sy:.3, base:'#c6bfd2', rough:1},
 };
+// 45° 斜切板，400 mm 为半个 V 的水平投影。每片单独画顺纹与细倒角。
+function oakFloor(ctx,rnd){
+  const side=ctx.canvas.width;
+  ctx.save();ctx.scale(side/1600,side/1600);
+  for(let col=0;col<4;col++){
+    const x=col*400, rise=col%2?-400:400;
+    for(let row=0;row<10;row++){
+      const y=row*160+(col%2?400:0), tone=.953+.094*rnd(), phase=rnd()*20;
+      const plank=new Path2D();
+      plank.moveTo(0,0);plank.lineTo(400,rise);plank.lineTo(400,rise+160);plank.lineTo(0,160);plank.closePath();
+      for(const yy of [y,y-1600]){
+        if(yy+Math.max(0,rise)+160<0 || yy+Math.min(0,rise)>1600) continue;
+        ctx.save();ctx.translate(x,yy);
+        ctx.fillStyle=rgbK('#d6bda4',tone);ctx.fill(plank);ctx.clip(plank);
+        const grain=rng(140*col+row);
+        for(let k=0;k<90;k++){
+          const v=grain()*175-8;
+          ctx.lineWidth=.55+grain()*1.9;
+          ctx.strokeStyle=k%3?'rgba(94,56,30,.052)':'rgba(255,247,213,.18)';
+          ctx.beginPath();
+          for(let u=0;u<=400;u+=8){
+            const wave=Math.sin(u*.02+v*.018+phase)*3.6+Math.sin(u*.054+phase)*.85;
+            ctx.lineTo(u,v+rise*u/400+wave+grain()*.75);
+          }
+          ctx.stroke();
+        }
+        ctx.lineWidth=2.1;ctx.strokeStyle='rgba(91,62,40,.4)';ctx.stroke(plank);
+        ctx.restore();
+      }
+    }
+  }
+  ctx.restore();
+}
+// 多尺度矿物云纹，一张贴图内分切多块砖，减轻逐砖重复感。
+function stoneFloor(ctx,s,rnd){
+  const size=ctx.canvas.width, count=s.tiles||1, pitch=size/count;
+  const noise=document.createElement('canvas');
+  for(const n of [12,32,80,200,480]){
+    noise.width=noise.height=n;
+    const nc=noise.getContext('2d'), field=nc.createImageData(n,n);
+    for(let i=0;i<field.data.length;i+=4){
+      const v=80+rnd()*175;
+      field.data[i]=v;field.data[i+1]=v*.97;field.data[i+2]=v*.94;field.data[i+3]=255;
+    }
+    nc.putImageData(field,0,0);
+    ctx.globalAlpha=(s.slab ? .17 : .058)*(n<100?1:.64);
+    ctx.drawImage(noise,0,0,size,size);
+  }
+  ctx.globalAlpha=1;
+  for(let i=0;i<count;i++) for(let j=0;j<count;j++){
+    ctx.save();ctx.translate(i*pitch,j*pitch);
+    ctx.beginPath();ctx.rect(0,0,pitch,pitch);ctx.clip();
+    ctx.fillStyle='rgba(255,244,225,'+rnd()*.095+')';ctx.fillRect(0,0,pitch,pitch);
+    for(let k=0;k<16;k++){
+      let y=rnd()*pitch, slope=rnd()-.5;
+      ctx.beginPath();ctx.moveTo(0,y);
+      for(let x=0;x<pitch;x+=4){
+        slope=slope*.93+(rnd()-.5)*.29;
+        y+=slope*4+(rnd()-.5)*2.5;ctx.lineTo(x,y);
+      }
+      ctx.lineWidth=.6+rnd()*1.9;
+      ctx.strokeStyle=k%3?'rgba(255,255,247,.17)':'rgba(128,106,88,.09)';ctx.stroke();
+    }
+    if(s.grout){
+      ctx.fillStyle=s.grout;ctx.fillRect(0,0,1.15,pitch);ctx.fillRect(0,0,pitch,1.15);
+    }
+    ctx.restore();
+  }
+}
+function drawInlay(ctx){
+  const zoom=ctx.canvas.width/200;
+  ctx.save();ctx.scale(zoom,zoom);
+  ctx.fillStyle=flowerColors[0];ctx.fillRect(0,0,200,200);
+  ctx.fillStyle=flowerColors[1];ctx.beginPath();ctx.arc(100,100,100,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle=flowerColors[2];ctx.fill(new Path2D(starPath));ctx.restore();
+}
 const floorMats = {};
 function floorMat(kind){
   if (floorMats[kind]) return floorMats[kind];
   const s = TEX[kind] || TEX.tile800, R = rng(kind.length*977 + 13), cv = document.createElement('canvas');
   const wood = kind === 'wood' || kind === 'walnut';
   cv.width = wood ? 1024 : 512; cv.height = wood ? 205 : 512;
+  if(s.tiles || kind==='chevron') cv.width=cv.height=1024;
   const g = cv.getContext('2d'), W = cv.width, Hh = cv.height;
   g.fillStyle = s.base; g.fillRect(0, 0, W, Hh);
-  if (wood){
+  if(kind==='chevron') oakFloor(g,R);
+  else if(kind==='flower') drawInlay(g);
+  else if(s.tiles || s.slab) stoneFloor(g,s,R);
+  else if (wood){
     const rowH = Hh/2, joints = [[W*2/3], [W/3]];
     for (let r = 0; r < 2; r++){
       let x0 = 0;
@@ -2123,9 +2236,14 @@ function floorMat(kind){
   } else {
     for (let k = 0; k < 1500; k++){ g.fillStyle = `rgba(0,0,0,${R()*.04})`; g.fillRect(R()*W, R()*Hh, 2, 2); }
   }
-  if (s.grout){ g.fillStyle = s.grout; g.fillRect(0, 0, W, 3); g.fillRect(0, 0, 3, Hh); }
+  if (s.grout && !s.tiles){ g.fillStyle = s.grout; g.fillRect(0, 0, W, 3); g.fillRect(0, 0, 3, Hh); }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/s.sx, 1/s.sy);
+  // ShapeGeometry 的 UV 是全屋米制坐标，匹配二维平面图的起铺点。
+  if(s.tiles || kind==='chevron'){
+    const x=kind==='tile800'?6060:0,y=kind==='tile800'?9317:0;
+    t.offset.set(-wx(x)/s.sx,wz(y)/s.sy);
+  }
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return floorMats[kind] = new THREE.MeshStandardMaterial({map:t, roughness:s.rough});
 }
@@ -3341,7 +3459,9 @@ function buildFurniture(f){
     case 'shower': {
       // 交付窗在北侧，花洒沿两卫的实墙侧安装，避免挡窗。
       const cm = chrome();
-      g.add(rbox(w, .05, d, mat('#f4f4f2', {roughness:.3}), 0, 0, 0, .01), box(w*.6, .003, .05, mat('#9aa1a8', {metalness:.8, roughness:.3}), 0, .05, bz + .08));
+      g.add(rbox(w,.046,d,'#716d68',0,0,0,.007),
+        box(w-.048,.004,d-.048,floorMat('showerStone'),0,.046,0),
+        box(w*.6,.003,.05,mat('#9aa1a8',{metalness:.8,roughness:.3}),0,.05,bz+.08));
       [[w, .01, 0, d/2 - .005], [.01, d, w/2 - .005, 0]].forEach(([gw, gd, px, pz]) => { const p = box(gw, 1.95, gd, glassMat, px, .05, pz); p.castShadow = false; g.add(p); });
       g.add(box(.02, 1.95, .02, frameMat, w/2 - .01, .05, d/2 - .01), box(.02, 1.95, .03, frameMat, -w/2 + .01, .05, d/2 - .005), box(.03, 1.95, .02, frameMat, w/2 - .005, .05, bz + .01));
       g.add(box(w, .015, .02, frameMat, 0, 1.985, d/2 - .005), box(.02, .015, d, frameMat, w/2 - .005, 1.985, 0));
@@ -3767,11 +3887,15 @@ function wallBox([x0, y0, x1, y1], yb, yt, m){
   if (yt - yb <= .001) return;
   const o = new THREE.Mesh(new THREE.BoxGeometry(M(x1-x0), yt-yb, M(y1-y0)), m || [wallMat, wallMat, capMat, wallMat, wallMat, wallMat]);
   o.position.set(wx((x0+x1)/2), (yb+yt)/2, wz((y0+y1)/2)); o.castShadow = o.receiveShadow = true; archUp.add(o);
-  // 漫游辅助：墙体棱线 + 踢脚线，让相邻墙面、墙角一眼可分（仅漫游模式显示）
+  // 墙体棱线仅漫游显示。卧室与书房采用样板间的深色窄踢脚线。
   const ln = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry), edgeMat); ln.position.copy(o.position); ln.userData.walkOnly = true; ln.visible = opt.mode === 'walk'; archUp.add(ln);
   if (yb <= .001){
-    const p = o.geometry.parameters, sh = Math.min(.12, yt), sk = new THREE.Mesh(new THREE.BoxGeometry(p.width + .02, sh, p.depth + .02), skirtMat);
-    sk.position.set(o.position.x, sh/2, o.position.z); sk.userData.walkOnly = true; sk.visible = opt.mode === 'walk'; archUp.add(sk);
+    const woodSide=(x1>=1500 && x0<=3920 && y0<4967 && y1>=1267) ||
+      (y1>=5067 && x0<=5860 && (x0<3920 || y1>=6170));
+    const p=o.geometry.parameters, sh=Math.min(woodSide ? .045 : .12,yt);
+    const sk=new THREE.Mesh(new THREE.BoxGeometry(p.width+.016,sh,p.depth+.016),woodSide?mat('#46392f'):skirtMat);
+    sk.position.set(o.position.x, sh/2, o.position.z);
+    sk.userData.walkOnly=!woodSide;sk.visible=woodSide || opt.mode==='walk';archUp.add(sk);
   }
 }
 const edgeMat = new THREE.LineBasicMaterial({color:0x6f675b}), skirtMat = new THREE.MeshStandardMaterial({color:'#8b7f6e', roughness:.6});
@@ -4052,6 +4176,7 @@ const interiors={
   dining:[7930,1.50,6110,6990,1.02,3440,78],
   living:[7740,1.49,5260,7600,1.29,8480,65],
   media:[6160,1.32,7000,9170,1.27,7000,59],
+  floor:[8150,1.53,5080,8240,.48,2430,68],
   entry:[7650,1.52,5130,7970,1.28,1580,70],
   kitchen:[7330,1.55,3660,6250,1.21,1340,80],
   master:[2570,1.49,6940,880,1.17,8250,82],
@@ -4097,8 +4222,52 @@ function bindFinishes(){
   $('#divider').onchange=e=>mutate(()=>{state.kitchenScreen=e.target.checked;});
   $('#slideKitchen').onclick=()=>{if(kitchenDoor) kitchenDoor.open=!kitchenDoor.open;};
 }
+// 所有抛光砖共用一张平面反射，鸟瞰与剖切时停用。镜柜反射不再嵌套绘制地板。
+let polish=null;
+function fitPolish(){
+  if(polish){polish.dispose();polish=null;}
+  const shapes=ROOMS.filter(r=>state.rooms[r.id].mat==='tile800').map(r=>shapeOf(r.poly));
+  if(!shapes.length) return;
+  const group=new THREE.Group();
+  archFloor.add(group);
+  import('three/addons/objects/Reflector.js').then(({Reflector})=>{
+    if(group.parent!==archFloor) return;
+    const film=new Reflector(new THREE.ShapeGeometry(shapes),{
+      textureWidth:640,textureHeight:480,multisample:0,clipBias:.001,color:0x808080
+    });
+    film.rotation.x=-Math.PI/2;film.position.y=.00135;
+    film.raycast=()=>{};
+    film.layers.set(2);camera.layers.enable(2);
+    film.material.transparent=true;film.material.depthWrite=false;
+    film.material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace(/}\s*$/, 'gl_FragColor.a = 0.21; }');
+    };
+    const renderMirror=film.onBeforeRender;
+    film.onBeforeRender=function(renderer,scene,view,...rest){
+      if(view!==camera) return;
+      const active=liveMirrors.find(m=>m.visible);
+      if(active) active.visible=false;
+      try{renderMirror.call(this,renderer,scene,view,...rest);}
+      finally{if(active) active.visible=true;}
+    };
+    group.add(film);polish=film;
+  }).catch(()=>{}); // 离线时仍显示石纹本体
+}
+function addInlay(id,a){
+  const x=wx(a.x+a.w/2),z=wz(a.y+a.d/2);
+  for(const border of [true,false]){
+    const pad=border ? .024 : 0, width=M(a.w)+pad,depth=M(a.d)+pad;
+    const geo=new THREE.PlaneGeometry(width,depth),uv=geo.attributes.uv;
+    for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*width,uv.getY(i)*depth);
+    const inset=new THREE.Mesh(geo,border?mat('#807365'):floorMat('flower'));
+    inset.rotation.x=-Math.PI/2;inset.position.set(x,border ? .0005 : .0009,z);
+    inset.receiveShadow=true;inset.userData.room=id;archFloor.add(inset);
+  }
+}
 function buildArch(){
   clearGroup(archFloor); clearGroup(archUp); clearGroup(ceiling); lampG.clear();
+  if(opt.cut===H) fitPolish();
+  else if(polish){polish.dispose();polish=null;}
   for (let i = doors.length - 1; i >= 0; i--) if (!doors[i].slide && !doors[i].furn) doors.splice(i, 1);
   colliders = [];
   const top = opt.cut;
@@ -4109,6 +4278,7 @@ function buildArch(){
     const fl = new THREE.Mesh(geo, bay ? [m, mat('#e9e4da')] : m);
     fl.receiveShadow = true; fl.userData.room = r.id;
     if (bay){ fl.castShadow = true; archUp.add(fl); } else archFloor.add(fl);
+    const inlay=floorInset(r.id);if(inlay) addInlay(r.id,inlay);
     // 天花：法线朝下，只在室内仰视时可见
     const cg = new THREE.ShapeGeometry(shapeOf(r.poly, true)); cg.rotateX(Math.PI/2);
     const ceil = new THREE.Mesh(cg, mat('#fbfaf7', {roughness:1})); ceil.position.y = H; ceiling.add(ceil);
@@ -4526,6 +4696,7 @@ function loop(){
     }
     d.cur += (tg - d.cur) * Math.min(1, dt*6); if (d.fold) d.fold(d.cur); else if (d.slide) d.pivot.position.x = d.cur; else d.pivot.rotation.y = d.cur;
     if (d.sub){ const tg2 = d.open ? d.sub.a1 : d.sub.a0; d.sub.cur += (tg2 - d.sub.cur) * Math.min(1, dt*6); d.sub.pivot.rotation.y = d.sub.cur; } });
+  if(polish) polish.visible=ceiling.visible && camera.position.x>wx(4050) && camera.position.y>.08;
   updateMirrors();
   updateSel();
   renderer.render(scene, camera);
