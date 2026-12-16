@@ -408,7 +408,7 @@ const NAMES_EN = {
   '床头柜':'Nightstand', '衣柜':'Wardrobe', '小衣柜':'Small Wardrobe', '梳妆台':'Dresser', '壁挂折叠梳妆台':'Folding vanity', '书桌':'Desk', '椅子':'Chair',
   '书架':'Bookshelf', '飘窗垫':'Bay Cushion', '三人沙发':'3-Seat Sofa', '双人沙发':'Loveseat', '转角沙发':'Corner Sofa',
   '单人沙发':'Armchair', '懒人沙发':'Beanbag', '茶几':'Coffee Table', '边几':'Side Table', '电视柜':'TV Stand', '电视墙':'TV wall', '地毯':'Rug',
-  '鞋柜':'Shoe Cabinet', '玄关柜':'Entry Cabinet', '玄关高柜':'Entry Cabinet Tall', '落地灯':'Floor Lamp', '绿植':'Plant', '大绿植':'Large Plant',
+  '鞋柜':'Shoe Cabinet', '玄关柜':'Entry Cabinet', '玄关高柜':'Entry Cabinet Tall', '落地灯':'Floor Lamp', '绿植':'Plant', '大绿植':'Large Plant', '黄金榕':'Golden Fig',
   '餐桌':'Dining Table', '六人餐桌':'6-Seat Dining Table', '圆桌':'Round Table', '餐椅':'Dining Chair', '岛台':'Kitchen Island',
   '吧椅':'Bar Stool', '橱柜台面':'Kitchen Counter', '燃气灶':'Gas Stove', '水槽':'Sink', '冰箱':'Fridge', '餐边柜':'Sideboard',
   '马桶':'Toilet', '浴室柜':'Vanity', '双盆浴室柜':'Double Vanity', '淋浴房':'Shower', '淋浴区':'Shower Area', '浴缸':'Bathtub',
@@ -551,7 +551,7 @@ const LIB = [
     ['armchair','单人沙发',850,850,'#d6b99a'],['beanbag','懒人沙发',800,800,'#e0b98f'],['coffeetable','茶几',1300,650,'#e8dccb'],
     ['sidetable','边几',500,500,'#d9c3a3'],['tvstand','电视柜',2400,400,'#e2cfb4'],['tvwall','电视墙',4600,400,'#b7a99c'],['rug','地毯',2400,1700,'#d9cbb8'],
     ['shoecab','鞋柜',1000,350,'#efe6d8'],['shoecab','玄关柜',1400,380,'#e6dccc'],['entrycab','玄关高柜',1400,350,'#c9ae8b'],['floorlamp','落地灯',450,450,'#3d3a34'],
-    ['plant','绿植',500,500,'#a9c39b'],['plant','大绿植',700,700,'#9dbb8c']]},
+    ['plant','绿植',500,500,'#a9c39b'],['plant','大绿植',700,700,'#9dbb8c'],['goldenfig','黄金榕',700,700,'#d9c25e']]},
   {cat:'餐厨', items:[
     ['table','餐桌',1400,800,'#e2cfb4'],['table','六人餐桌',1800,900,'#d8c2a2'],['roundtable','圆桌',1000,1000,'#e2cfb4'],
     ['chair','餐椅',450,480,'#cfc6b8'],['island','岛台',1800,900,'#e9e5de'],['barstool','吧椅',420,420,'#6b5d4c'],
@@ -621,7 +621,7 @@ function defaultFurniture(){ return [
   F('sidetable','边几',6500,7067,500,500,0,'#d9c3a3'),   // 沙发北端（靠餐厅侧）扶手旁
   F('coffeetable','茶几',7600,7692,700,400,270,'#e8dccb'),
   F('chest','四斗柜',6235,9267,700,350,270,'#c5a17b'),
-  F('plant','大绿植',6970,9537,700,700,0,'#9dbb8c'),
+  F('goldenfig','黄金榕',6970,9537,700,700,0,'#d9c25e'),
   // 朝东看，左为餐厅，右为阳台。沿墙从 4700 到 9300，避开两端墙垛。
   F('tvwall','电视墙',9060,7000,4600,400,90),
   // 次卧：柜前净宽 600，床南侧距电钢琴 865
@@ -663,13 +663,13 @@ function defaultFurniture(){ return [
 
 function defaultState(){
   const rooms = {}; ROOMS.forEach(r => rooms[r.id] = {name:r.name, mat:r.mat});
-  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:58};
+  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:59};
 }
 
-const STORE = 'huxing-design-myhome-v51';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v52';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
 function load(){
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('huxing-design-myhome-v50') ?? localStorage.getItem('huxing-design-myhome-v49') ?? localStorage.getItem('huxing-design-myhome-v48') ?? localStorage.getItem('huxing-design-myhome-v47'));
+    const s = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('huxing-design-myhome-v51') ?? localStorage.getItem('huxing-design-myhome-v50') ?? localStorage.getItem('huxing-design-myhome-v49') ?? localStorage.getItem('huxing-design-myhome-v48') ?? localStorage.getItem('huxing-design-myhome-v47'));
     if (s && Array.isArray(s.furniture)){
       if (!s.layoutRev){
         // 只迁移仍与原默认方案相符的家具，保留已有 ID 和用户自定义布置。
@@ -734,6 +734,12 @@ function load(){
           (f.cx===2800 && f.cy===8917 && f.rot===90) || (f.cx===1775 && f.cy===5127 && f.rot===0)));
         if(v) Object.assign(v,{cx:2075,cy:5127,rot:0});
         s.layoutRev=58;
+      }
+      if(s.layoutRev===58){
+        // 客厅大绿植换成黄金榕（保留原位与 id）
+        const old=s.furniture.find(f=>f.type==='plant' && f.name==='大绿植' && f.cx===6970 && f.cy===9537 && f.w===700 && f.d===700 && f.rot===0);
+        if(old) Object.assign(old, defaultFurniture().find(f=>f.type==='goldenfig'), {id:old.id});
+        s.layoutRev=59;
       }
       const old = s.furniture.find(f => f.type==='dresser' && f.name==='梳妆台' && f.cx===2635 && f.cy===8917 && f.w===800 && f.d===450 && f.rot===90 && f.color==='#cbb79c');
       if (old) Object.assign(old, defaultFurniture().find(f => f.type==='foldVanity'), {id:old.id});
@@ -930,6 +936,11 @@ function furnSVG(t,w,d,c,ex,f){
       let s = `<circle r="${m/2}" fill="${c}" fill-opacity=".85" ${ST}/>`;
       for (let k=0;k<8;k++) s += `<ellipse cx="0" cy="${-m*.27}" rx="${m*.1}" ry="${m*.21}" transform="rotate(${k*45})" fill="${shade(c,.8)}" ${ST}/>`;
       return s + `<circle r="${m*.1}" fill="#8a6a4a" ${ST}/>`;
+    }
+    case 'goldenfig': {   // 黄金榕（俯视）：金黄色圆润树冠 + 密叶纹理
+      let s = `<circle r="${m/2}" fill="${c}" fill-opacity=".9" ${ST}/>`;
+      for (let k=0;k<12;k++) s += `<ellipse cx="0" cy="${-m*.28}" rx="${m*.085}" ry="${m*.2}" transform="rotate(${k*30})" fill="${k%2?shade(c,.85):shade(c,1.12)}" ${ST}/>`;
+      return s + `<circle r="${m*.09}" fill="#8a6a4a" ${ST}/>`;
     }
     case 'table': return rc(x,y,w,d,c,'rx="30"') + rc(x+50,y+50,w-100,d-100,'none','rx="20" opacity=".4"');
     case 'roundtable': return ec(0,0,w/2,d/2,c) + ec(0,0,w/2-50,d/2-50,'none','opacity=".4"');
@@ -1158,7 +1169,7 @@ function furnSVG(t,w,d,c,ex,f){
 }
 
 /* ======================= 渲染 ======================= */
-const NOLABEL = ['plant','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage','nicheupper','openhanger','lwardrobe','tvwall'];
+const NOLABEL = ['plant','goldenfig','floorlamp','sidetable','barstool','beanbag','hamper','wallcab','mugshelf','hangingplant','robotvac','microwave','kettle','woodpanel','enamelboard','nicheshelf','waterdispenser','nichestorage','nicheupper','openhanger','lwardrobe','tvwall'];
 function renderRooms(){
   let s = '';
   ROOMS.forEach(r => s += `<polygon class="room" data-room="${r.id}" points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="url(#m-${state.rooms[r.id].mat})"/>`);
@@ -3182,6 +3193,24 @@ function buildFurniture(f){
         p.position.set(0, H*(.42 + .58*t), 0); p.rotation.set(0, -a, .1 + t*.5 + R()*.3, 'YXZ');
         const lf = blob(len/2, .005, len*.27, lm[k % 2], s0 + len/2, 0, 0, 16); lf.rotation.z = -.3;
         p.add(box(s0, .005, .005, '#6f8f4a', s0/2, 0, 0), lf); g.add(p);
+      }
+      break;
+    }
+    case 'goldenfig': {   // 黄金榕：陶盆 + 单干 + 蓬松圆润金黄色树冠
+      const r = Math.min(w, d)/2, H = 1.15 + r*1.3;
+      const pot = mat('#c9bda8', {roughness:.6});
+      const gold = [mat('#e0c454', {roughness:.62, side:THREE.DoubleSide}), mat('#cbb043', {roughness:.62, side:THREE.DoubleSide}), mat('#eed878', {roughness:.62, side:THREE.DoubleSide})];
+      g.add(lathe([[0,0],[r*.4,0],[r*.44,.02],[r*.54,.34],[r*.57,.4],[r*.51,.4],[r*.49,.37],[0,.37]], pot, 0,0,0,36), cyl(r*.48,r*.48,.005,'#4a3a2c',0,.368,0,28));
+      g.add(rod([0,.37,0],[.02,H*.74,-.015], .022, '#7a6247', .014));             // 主树干
+      const cy = H*.8, cr = r*.72;                                                  // 树冠中心与半径
+      // 树冠由主球 + 一圈小球叠成蓬松圆头，金黄深浅交错
+      const lumps = [[0,cy,0,1],[ -.6,-.1,.15,.62],[.62,-.06,-.18,.6],[.15,.42,.2,.58],[-.35,.4,-.38,.55],[-.05,-.02,.7,.55],[.45,.16,-.55,.5]];
+      lumps.forEach(([dx,dy,dz,s],i)=> g.add(blob(cr*s, cr*s*.82, cr*s, gold[i%3], dx*cr, cy+dy*cr, dz*cr, 18)));
+      // 表层小叶簇，增加蓬松质感
+      const N = 16 + Math.round(r*24), sc = Math.sqrt(r/.25);
+      for (let k=0;k<N;k++){
+        const t=k/N, a=k*2.399 + R()*.3, rr=cr*(.45 + R()*.6);
+        g.add(blob(.05*sc,.035*sc,.045*sc, gold[k%3], Math.cos(a)*rr, cy + (R()-.35)*cr*.9, Math.sin(a)*rr, 8));
       }
       break;
     }
