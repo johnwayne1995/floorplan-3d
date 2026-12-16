@@ -939,6 +939,7 @@ function furnSVG(t,w,d,c,ex,f){
       let s = pa('M-1000 -765 H-400 V165 H1000 V765 H-1000 Z', c);                          // L 形轮廓
       s += ln(-400,-765,-400,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"'); // 西段折叠门（x=600 面）
       s += ln(-400,165,550,165,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"');   // 北段折叠门（y=6000 面）：只盖横臂开口 950，不伸进拐角
+      s += ln(550,165,550,765,'stroke="#8b7f6e" stroke-width="2" pointer-events="none"');     // 首饰岛西侧板（=横臂东端分隔）：隔开首饰岛与折叠门挂衣区
       // 东端首饰岛：南半为半高薄抽屉，北半为通透挂衣区（挂杆东西向 + 挂衣）
       for(let i=0;i<4;i++) s += ln(560,505+i*64,985,505+i*64,'stroke="#a89b88" stroke-width="1.5" pointer-events="none"');
       s += ln(565,330,980,330,'stroke="#8b7f6e" stroke-width="2.5" pointer-events="none"');                        // 挂衣杆
@@ -2778,6 +2779,7 @@ function buildFurniture(f){
       bifold(seg(300,5535,270), M(930), 270);   // 西段（南北向，门朝东）
       bifold(seg(1075,6300,180), M(950), 180);  // 北段（东西向，门朝北）：只盖横臂开口 x600~1550=950，铰链端 x1550 不变
       // 东端首饰岛（仍属一体 L 柜，非独立家具）：下半 5 层薄抽屉朝北开，台面以上全开放挂衣，不做到顶
+      g.add(slab(1550,6000,1550,6600, hh-.08,.08, cm));                                     // 首饰岛西侧板（=横臂东端分隔）：隔开首饰岛与北段折叠门挂衣区
       const oh = seg(1775,6300,180), wO = M(450), dO = M(600);
       const jewelM = mat(lighter(c,.12),{roughness:.42}), feltM = fabric('#d8c4a8'), brassM = mat('#c9a15e',{metalness:.7,roughness:.3});
       const deck = 1.05;                                                                    // 抽屉柜台面高度，上方通透
