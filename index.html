@@ -630,7 +630,7 @@ function defaultFurniture(){ return [
   // 板中心 x=5845（板厚 30 贴墙）、rot=90 装饰面朝西（房间内）
   F('enamelboard','次卧东墙珐琅板',5845,7965,2703,30,90,'#f4f7f8',{h:2.6}),
   F('dpiano','电钢琴',4500,9710,1400,350,0,'#2f3237'), F('pianostool','琴凳',4510,9490,350,350,0,'#3a3a3c'),
-  F('wardrobe','移门衣柜',3940,6570,1700,600,0,'#efe6d8',{sliding:true}),
+  F('wardrobe','移门衣柜',3940,6570,1700,600,0,'#efe6d8',{sliding:true,nextwear:true}),
   // 主卧：床头靠外墙；西墙 + 北墙 L 形衣柜；更衣区东南角 800 梳妆台（贴东墙、台面朝西）
   // 原飘窗拆除后的南侧凹口做休闲角：单人椅 + 边几
   F('bed','双人床',1000,7950,1800,2000,270,'#c9d6df'), F('nightstand','床头柜',200,6825,450,400,270,'#e8dccb'), F('nightstand','床头柜',200,9075,450,400,270,'#e8dccb'),
@@ -663,13 +663,13 @@ function defaultFurniture(){ return [
 
 function defaultState(){
   const rooms = {}; ROOMS.forEach(r => rooms[r.id] = {name:r.name, mat:r.mat});
-  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:58};
+  return {furniture:defaultFurniture(), rooms, demolished:[], measures:[],layoutRev:61};
 }
 
-const STORE = 'huxing-design-myhome-v51';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置
+const STORE = 'huxing-design-myhome-v54';   // 换了户型 / 大改布局，换一个存储键，避免读到旧的家具布置（跳过 v52/v53 残留）
 function load(){
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('huxing-design-myhome-v50') ?? localStorage.getItem('huxing-design-myhome-v49') ?? localStorage.getItem('huxing-design-myhome-v48') ?? localStorage.getItem('huxing-design-myhome-v47'));
+    const s = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('huxing-design-myhome-v51') ?? localStorage.getItem('huxing-design-myhome-v50') ?? localStorage.getItem('huxing-design-myhome-v49') ?? localStorage.getItem('huxing-design-myhome-v48') ?? localStorage.getItem('huxing-design-myhome-v47'));
     if (s && Array.isArray(s.furniture)){
       if (!s.layoutRev){
         // 只迁移仍与原默认方案相符的家具，保留已有 ID 和用户自定义布置。
@@ -735,6 +735,12 @@ function load(){
         if(v) Object.assign(v,{cx:2075,cy:5127,rot:0});
         s.layoutRev=58;
       }
+      if(s.layoutRev>=58 && s.layoutRev<=60){
+        // 次卧：移门衣柜东端改三面全开放次净衣区（露出北墙灯/空调开关）
+        const wd=s.furniture.find(f=>f.type==='wardrobe' && f.cx===3940 && f.cy===6570 && f.w===1700 && f.d===600 && f.rot===0 && f.sliding);
+        if(wd) wd.nextwear=true;
+        s.layoutRev=61;
+      }
       const old = s.furniture.find(f => f.type==='dresser' && f.name==='梳妆台' && f.cx===2635 && f.cy===8917 && f.w===800 && f.d===450 && f.rot===90 && f.color==='#cbb79c');
       if (old) Object.assign(old, defaultFurniture().find(f => f.type==='foldVanity'), {id:old.id});
       return fixState(s);
@@ -765,6 +771,9 @@ function fixState(s){
   if(s.layoutRev<=55){
     for(const id of ['master','study','bed2']) if(s.rooms?.[id]?.mat==='wood') s.rooms[id].mat='chevron';
   }
+  // 兜底（幂等）：次卧原位移门衣柜东端补开放次净衣区标记，兼容更早版本缓存
+  const nw=s.furniture.find(f=>f.type==='wardrobe' && f.cx===3940 && f.cy===6570 && f.w===1700 && f.d===600 && f.rot===0 && f.sliding);
+  if(nw) nw.nextwear=true;
   s.layoutRev=d.layoutRev;
   s.rooms = Object.assign(d.rooms, s.rooms || {});
   s.demolished = s.demolished || []; s.measures = s.measures || [];
@@ -881,7 +890,16 @@ function furnSVG(t,w,d,c,ex,f){
     }
     case 'nightstand': return rc(x,y,w,d,c,'rx="30"') + `<circle r="${m*.24}" fill="#fff6dd" ${ST}/>` + `<circle r="${m*.08}" fill="${shade(c,.8)}" ${ST}/>`;
     case 'wardrobe': {
-      if(f?.sliding) return rc(x,y,w,d,c)+ln(x+20,d/2-48,20,d/2-48)+ln(-20,d/2-20,w/2-20,d/2-20);
+      if(f?.sliding){
+        const ow=f.nextwear?Math.min(550,w*.34):0, xr=w/2-ow;      // 东端开放次净衣段（三面开放），滑门只到 xr
+        let s=rc(x,y,w,d,c)+ln(x+20,d/2-48,(x+xr)/2,d/2-48)+ln((x+xr)/2,d/2-20,xr-20,d/2-20);
+        if(ow>0){
+          s+=ln(xr,y,xr,y+d,'stroke="#b3a58f" stroke-width="1.5" pointer-events="none"');  // 西侧隔板
+          s+=rc(xr+6,y+8,ow-12,d-16,'#f3ede2','stroke="#c3b49c" stroke-dasharray="7 6" fill-opacity=".5" pointer-events="none"');
+          for(let i=1;i<=4;i++) s+=ln(xr+ow*i/5,y+d*.3,xr+ow*i/5,y+d*.7,'stroke="#9a8f7d" stroke-width="1.2" pointer-events="none"'); // 次净衣
+        }
+        return s;
+      }
       let s = rc(x,y,w,d,c) + ln(x+50,0,x+w-50,0);
       for (let hx = x+160; hx < x+w-100; hx += 180) s += ln(hx-45,-d*.28,hx+45,d*.28,'opacity=".6"');
       return s;
@@ -2846,23 +2864,27 @@ function buildFurniture(f){
       if (f.type === 'wardrobe'){
         const h = f.h ?? 2.2, n = Math.max(1, Math.round(w/.5));     // f.h：自定义柜高（米），如吊柜下方的收纳柜
         const noL = f.noSide === 'left', noR = f.noSide === 'right'; // 与相邻柜相接的一侧不封板 → L 形内部贯通
+        // nextwear：东端开放次净衣区（三面全开放：无北背板/无东侧板/无南门，仅顶底板+西侧隔板），露出北墙开关
+        const ow = f.nextwear ? Math.min(.55, w*.34) : 0, sw = w - ow, sc = -ow/2;
         g.add(box(w - .02, .08, d - .06, '#4a4641', 0, 0, -.03));                                  // 踢脚
         g.add(box(w, .02, d - .02, darker(c, .88), 0, .08, -.01));                                 // 底板
         g.add(box(w, .02, d - .02, darker(c, .88), 0, h - .02, -.01));                             // 顶板
-        g.add(box(w - .04, h - .1, .02, mat(lighter(c, .06), {roughness:.65}), 0, .08, bz + .01));      // 背板（浅色，开门后内部明亮）
-        if (!noL) g.add(box(.02, h - .08, d - .02, cm, -w/2 + .01, .08, -.01));                    // 左侧板
-        if (!noR) g.add(box(.02, h - .08, d - .02, cm, w/2 - .01, .08, -.01));                     // 右侧板
-        g.add(rod([-w/2 + .06, h - .32, -.02], [w/2 - .06, h - .32, -.02], .012, mat('#c8ced2', {metalness:.85, roughness:.3})));  // 通长挂衣杆
+        g.add(box(sw - .04, h - .1, .02, mat(lighter(c, .06), {roughness:.65}), sc, .08, bz + .01)); // 背板（只到滑门段，开放段露出北墙开关）
+        if (!noL) g.add(box(.02, h - .08, d - .02, cm, -w/2 + .01, .08, -.01));                    // 左侧板（西端，保留）
+        if (!noR && !ow) g.add(box(.02, h - .08, d - .02, cm, w/2 - .01, .08, -.01));               // 右侧板（东端）：开放次净衣区不设
+        if (ow) g.add(box(.02, h - .08, d - .02, cm, w/2 - ow, .08, -.01));                         // 开放次净衣区的西侧隔板
+        g.add(rod([-w/2 + .06, h - .32, -.02], [w/2 - (ow ? ow : .06), h - .32, -.02], .012, mat('#c8ced2', {metalness:.85, roughness:.3})));  // 挂衣杆（覆盖滑门段，开放段另挂次净衣）
         // 门缝暗底取消：开门后直接看到柜内（避免整片深色挡住贯通视线）
         const hwM = mat('#8b7f6e', {metalness:.55, roughness:.35});
         if(f.sliding){
-          const width=(w-.04)/2+.014, offset=(w-.04-width)/2;
-          for(const y of [.1,h-.032]) g.add(box(w-.04,.012,.055,hwM,0,y,d/2-.03));
-          g.add(box(w-.04,.016,d-.09,cm,0,h-.18,-.024));
-          g.add(box(w-.04,.018,d-.09,cm,0,.46,-.024));
+          // 滑门只覆盖西段（sw），东端 ow 留给开放次净衣区
+          const width=(sw-.04)/2+.014, offset=(sw-.04-width)/2;
+          for(const y of [.1,h-.032]) g.add(box(sw-.04,.012,.055,hwM,sc,y,d/2-.03));
+          g.add(box(sw-.04,.016,d-.09,cm,sc,h-.18,-.024));
+          g.add(box(sw-.04,.018,d-.09,cm,sc,.46,-.024));
           const panels=[-1,1].map(side=>{
             const p=new THREE.Group();
-            p.position.set(side*offset,.114,d/2-(side<0?.038:.012));
+            p.position.set(sc+side*offset,.114,d/2-(side<0?.038:.012));
             p.add(rbox(width,h-.148,.019,cm,0,0,0,.004),
               box(.006,h-.15,.02,hwM,-side*(width/2-.003),.001,0),
               box(.018,h-.156,.004,hwM,side*(width/2-.045),.004,.01));
@@ -2871,7 +2893,7 @@ function buildFurniture(f){
           // 两扇门共用一个开合状态，重叠时点外层门即可复位。
           const slide={pivot:panels[0],furn:true,open:false,cur:0,a0:0,a1:1,side:0,
             move(t){
-              panels.forEach((p,i)=>p.position.x=(2*i-1)*offset*(i===this.side?1-2*t:1));
+              panels.forEach((p,i)=>p.position.x=sc+(2*i-1)*offset*(i===this.side?1-2*t:1));
             }};
           panels.forEach((p,i)=>p.children.forEach(o=>{
             o.userData.door={
@@ -2880,6 +2902,17 @@ function buildFurniture(f){
             };
           }));
           doors.push(slide);
+          if(ow>0){
+            // 开放次净衣区：三面全开放（无背板/无东侧板/无门），仅顶底板+西侧隔板；挂杆下一排次净衣
+            const railM=mat('#c8ced2',{metalness:.85,roughness:.3});
+            g.add(rod([w/2-ow+.06,h-.42,-.02],[w/2-.06,h-.42,-.02],.01,railM));  // 次净衣挂杆（东西向）
+            const cols=['#c9d6df','#e8d5b5','#c3cbd6','#d8c7a8'], nn=4, step=(ow-.14)/nn;
+            for(let i=0;i<nn;i++){
+              const hx=w/2-ow+.07+step*(i+.5);
+              g.add(rod([hx,h-.42,-.02],[hx,h-.5,-.02],.004,railM));           // 衣架钩
+              g.add(box(.24,.44,.2,fabric(cols[i%cols.length]),hx,h-.86,-.02)); // 次净衣
+            }
+          }
         } else if (noR){  // 主卧 L 形衣柜（相接侧不封板）用折叠门；其它普通衣柜用平开门
           // 折叠门（bi-fold）：每段衣柜正面一扇折叠门，两扇门板在中缝铰接；西段(南北向)铰链轴靠右端，北段(东西向)铰链轴靠左端，向外(+z)折叠叠合；点击可开合
           const ph = h - .1, hw = w/2 - .006;
