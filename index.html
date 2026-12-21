@@ -957,10 +957,10 @@ function furnSVG(t,w,d,c,ex,f){
       for(let i=0;i<3;i++) s+=`<circle cx="${2050+i*100}" cy="140" r="22" fill="#69c8ff" opacity=".7"/>`;
       s+=rc(2950,0,1580,650,'#ecdbc4');
       for(let i=1;i<6;i++) s+=ln(2950+i*263,40,2950+i*263,610,'opacity=".4"');
-      // 吊轨门：只有顶部通长轨道(无地轨)；门宽 1900，关门位中心 2300(左缘1350>餐边柜右缘1320不挡柜)，终点中心 3970 盖住墙垛
+      // 吊轨门：只有顶部通长轨道(无地轨)；门宽 1900，关门位中心 2300(左缘1350>餐边柜右缘1320不挡柜)，终点中心 4000 南端越过墙垛南端(4917)盖住墙垛
       s+=rc(1150,6,3900,12,'#2c2622','opacity=".7"');   // 通长顶轨
       s+=rc(1350,610,1900,26,'#b85b3c') + ln(2300,610,2300,636,'opacity=".55"');
-      s+=rc(3020,610,1900,26,'none','stroke="#b85b3c" stroke-dasharray="60 40" opacity=".65"');
+      s+=rc(3050,610,1900,26,'none','stroke="#b85b3c" stroke-dasharray="60 40" opacity=".65"');
       s+=`<path d="M2300 600 l0 -26 m-7 8 l7 -8 l7 8" stroke="#b85b3c" fill="none" opacity=".8"/>`;
       return `<g transform="translate(${x} ${y}) scale(${w/4600} ${d/650})">${s}</g>`;
     }
@@ -2718,9 +2718,10 @@ function buildTVWall(root,w,d,h,c){
   // ===== 共用柜门：图案沿用参考图，外移到墙垛前方(z=.78, 世界 x≈3.775 < 墙垛西面 3.83) =====
   // 吊轨门：只有顶部通长轨道（覆盖关门位~终点、滑到墙垛上方），没有地轨。
   // 门宽 1.90；关门位 sx0=2.30 → 左缘 1.35 > 餐边柜右缘 1.32，不挡餐边柜，且仍完整遮住显示器(1.806~2.514)。
-  // 终点 sx1=3.97 → 门覆盖 lx 3.02~4.92，盖住墙垛 lx 4.617~4.917（户型 y9317~9617）；墙垛实体保留、只是被门遮住。
-  const dw=1.90,dy=.06,dh=2.44,dz=.78,sx0=2.30,sx1=3.97;
-  g.add(box(3.90,.03,.055,dark,3.10,2.50,dz));  // 通长顶轨（吊轨），无地轨
+  // 终点 sx1=4.00 → 门南端世界 Z=4.10，越过墙垛南端 Z=4.067（户型 y9617），把墙垛整体盖在门后、不露边。
+  // 门板高 2.80 与层高同高、落地到顶，盖住墙垛全高（墙垛在 media 取景点下是全高 2.8m，不再从门顶漏出）。
+  const dw=1.90,dy=.00,dh=2.80,dz=.78,sx0=2.30,sx1=4.00;
+  g.add(box(3.90,.03,.055,dark,3.10,2.82,dz));  // 通长顶轨（吊轨，贴天花板），无地轨
   const slideDoor=new THREE.Group();slideDoor.position.set(sx0,0,dz);g.add(slideDoor);
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(dw,dh),muralFinish());
   panel.position.set(0,dy+dh/2,.004);slideDoor.add(panel);
