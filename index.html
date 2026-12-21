@@ -2656,10 +2656,10 @@ function buildTVWall(root,w,d,h,c){
   g.add(box(1.48,2.6,.032,darker(c,.60),ax,0,.019),
     box(.06,2.6,.60,oak,1.42,0,.31),box(.06,2.6,.60,oak,2.90,0,.31),
     box(1.48,.075,.60,oak,ax,2.525,.31));
-  // 整面金属洞洞板（25mm 孔距，重复贴图）+ 黑色铝框
-  g.add(box(1.44,2.12,.012,mediaFinish('pegboard'),ax,.36,.045),
-    box(1.46,.018,.018,dark,ax,.35,.055),box(1.46,.018,.018,dark,ax,2.48,.055),
-    box(.018,2.13,.018,dark,1.43,.35,.055),box(.018,2.13,.018,dark,2.89,.35,.055));
+  // 整面金属洞洞板（25mm 孔距，重复贴图）+ 黑色铝框；板面贴在工作区凹龛背墙前、显示器后（墙内表面世界 X=4.43）
+  g.add(box(1.44,2.12,.02,mediaFinish('pegboard'),ax,.36,.15),
+    box(1.46,.018,.02,dark,ax,.35,.16),box(1.46,.018,.02,dark,ax,2.48,.16),
+    box(.018,2.13,.02,dark,1.43,.35,.16),box(.018,2.13,.02,dark,2.89,.35,.16));
   // 电竞房氛围：两侧竖向 RGB 灯带、顶部射灯
   const rgbA=mat('#6fd8ff',{emissive:0x2a9fd8,emissiveIntensity:1.15,roughness:.5}),
         rgbB=mat('#ff83c8',{emissive:0xd43a9a,emissiveIntensity:1.05,roughness:.5});
@@ -2672,14 +2672,14 @@ function buildTVWall(root,w,d,h,c){
     box(.12,.026,.03,'#2f343a',ax-.52,1.47,.13),
     rod([ax-.56,1.47,.13],[ax-.56,1.41,.13],.006,'#2f343a'),
     rod([ax-.48,1.47,.13],[ax-.48,1.41,.13],.006,'#2f343a'));
-  // 32 寸显示器（16:9，约 708 × 398 mm），挂装在洞洞板上
+  // 32 寸显示器（16:9，约 708 × 398 mm），挂装在洞洞板上（屏幕在板前约 20mm）
   const mw=.708,mh=mw*9/16;
-  g.add(box(.09,.09,.09,blackMetal(),ax,.86,.10),
-    rbox(mw+.026,mh+.026,.024,hwMat(),ax,.70,.14,.008),
-    box(mw+.02,mh+.02,.004,'#100f0f',ax,.713,.153),
-    box(mw,mh,.003,mediaFinish('monitor'),ax,.713,.156));
-  // 乔思伯 BO400 真实尺寸 474深×311宽×489高，横放：474 沿墙、311 朝房、489 高，贴墙落地于显示器正下方
-  const cw=.474,ch=.489,cd=.311,cz=.185,cy=.012;
+  g.add(box(.09,.09,.09,blackMetal(),ax,.86,.17),
+    rbox(mw+.026,mh+.026,.024,hwMat(),ax,.70,.18,.008),
+    box(mw+.02,mh+.02,.004,'#100f0f',ax,.713,.183),
+    box(mw,mh,.003,mediaFinish('monitor'),ax,.713,.186));
+  // 乔思伯 BO400 真实尺寸 474深×311宽×489高，横放：474 沿墙、311 朝房、489 高，落地于显示器正下方、略靠前（离墙留走线）
+  const cw=.474,ch=.489,cd=.311,cz=.32,cy=.012;
   const alu=mat('#c9ced2',{metalness:.62,roughness:.3}),
         glass=mat('#9fb6c4',{transparent:true,opacity:.19,roughness:.08,metalness:.16,side:THREE.DoubleSide,depthWrite:false}),
         frame=mat('#b9c0c5',{metalness:.66,roughness:.28}),
@@ -2707,13 +2707,13 @@ function buildTVWall(root,w,d,h,c){
     box(.014,.006,.003,'#6fd0ff',ax-.06,cy+ch-.016,cz+cd/2+.003),
     box(.012,.004,.003,'#4a5054',ax-.03,cy+ch-.015,cz+cd/2+.003),
     box(.012,.004,.003,'#4a5054',ax-.012,cy+ch-.015,cz+cd/2+.003));
-  // ===== 右侧到顶开放书柜（贴东墙，南端止于墙垛北界，不穿墙垛；书籍靠前沿立放）=====
-  const bx2=3.72,bw2=1.58;
+  // ===== 右侧到顶开放书柜（贴东墙，南端延伸到柜体南端 4.60 不留缝；书籍靠前沿立放）=====
+  const bx2=3.765,bw2=1.67;
   g.add(box(bw2,2.6,.028,darker(c,.86),bx2,0,.014),
-    box(.028,2.6,.60,oak,2.944,0,.31),box(.028,2.6,.60,oak,4.496,0,.31),
+    box(.028,2.6,.60,oak,2.944,0,.31),box(.028,2.6,.60,oak,4.586,0,.31),
     box(bw2,.03,.60,oak,bx2,0,.31),box(bw2,.03,.60,oak,bx2,2.57,.31));
   for(const y of [.48,.90,1.32,1.74,2.16]){
-    g.add(box(1.54,.022,.56,oak,bx2,y,.30),box(1.48,.006,.012,led.cove,bx2,y-.024,.575));
+    g.add(box(1.63,.022,.56,oak,bx2,y,.30),box(1.57,.006,.012,led.cove,bx2,y-.024,.575));
   }
   // ===== 共用柜门：图案沿用参考图，外移到墙垛前方(z=.78, 世界 x≈3.775 < 墙垛西面 3.83) =====
   // 吊轨门：只有顶部通长轨道（覆盖关门位~终点、滑到墙垛上方），没有地轨。
@@ -2757,19 +2757,19 @@ function dressTVWall(g,cream,bronze){
         x+.022*Math.sin(b),y+.022*Math.cos(b),z+.005*k,10),.35,0,-b));
     }
   }
-  // 右侧书柜（南端止于墙垛北界）每层书列与少量摆件，书脊朝前沿。
+  // 右侧书柜（南端延伸到柜体南端）每层书列与少量摆件，书脊朝前沿。
   const cols=['#efe7d9','#4e382b','#8a5a49','#3f5a42','#2f3f5e','#c69762','#d9cbb8'];
   const shelfY=[.03,.502,.922,1.342,1.762,2.182];
   shelfY.forEach((sy,k)=>{
     let x=3.02;
-    for(let i=0;i<13;i++){
+    for(let i=0;i<16;i++){
       const bw=.028+((i*7+k)%4)*.008,bh=.20+((i*5+k)%5)*.026;
       g.add(box(bw,bh,.20,cols[(i+k*2)%cols.length],x+bw/2,sy,.44));
       x+=bw+.004;
-      if(x>4.22) break;
+      if(x>4.48) break;
     }
-    if(k===1||k===4) g.add(lathe([[0,0],[.038,0],[.05,.05],[.042,.12],[.016,.14]],sand,4.40,sy,.44));
-    if(k===3) g.add(blob(.06,.05,.055,mat('#e8e1d4',{roughness:.4}),4.46,sy+.05,.44));
+    if(k===1||k===4) g.add(lathe([[0,0],[.038,0],[.05,.05],[.042,.12],[.016,.14]],sand,4.50,sy,.44));
+    if(k===3) g.add(blob(.06,.05,.055,mat('#e8e1d4',{roughness:.4}),4.54,sy+.05,.44));
   });
   // 无地台：工作区只在洞洞板上挂件，不再摆台面小物与人形雕塑。
 }
