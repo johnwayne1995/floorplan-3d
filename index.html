@@ -942,7 +942,10 @@ function furnSVG(t,w,d,c,ex,f){
     case 'tvstand': return rc(x,y,w,d,c) + rc(x+w*.15,y+30,w*.7,55,'#3a3a3a');
     case 'tvwall': {
       // 与三维共用 4600 × 650 基准：餐边柜 | 洞洞板工作区 | 书柜(南端止于墙垛) + 加宽共用图案滑门
+      // 门滑到南端盖住墙垛：墙垛在柜体右侧 x4617~4917（户型 y9317~9617），门终点覆盖 x3020~4920。
       let s=rc(0,0,4600,650,'#ded3c4');
+      s+=rc(4617,0,300,650,'#b9b2a8');                 // 东南角墙垛（承重墙，柜体止于此之前）
+      for(let hy=0;hy<650;hy+=90) s+=ln(4617,hy,4917,hy+90,'opacity=".25"');
       s+=rc(140,0,1180,600,'#b79368') + rc(175,32,1110,536,'#f2e4ce');
       s+=ln(730,32,730,568,'opacity=".5"');
       s+=rc(1420,0,1480,650,'#3a3430');
@@ -954,10 +957,10 @@ function furnSVG(t,w,d,c,ex,f){
       for(let i=0;i<3;i++) s+=`<circle cx="${2050+i*100}" cy="140" r="22" fill="#69c8ff" opacity=".7"/>`;
       s+=rc(2950,0,1580,650,'#ecdbc4');
       for(let i=1;i<6;i++) s+=ln(2950+i*263,40,2950+i*263,610,'opacity=".4"');
-      // 通长下轨 + 加宽图案滑门（初始遮住显示器，点击后滑到书柜，虚线为终点）
-      s+=rc(1350,6,3360,12,'#2c2622','opacity=".7"') + rc(1350,632,3360,12,'#2c2622','opacity=".7"');
-      s+=rc(1310,610,1700,26,'#b85b3c') + ln(2160,610,2160,636,'opacity=".55"');
-      s+=rc(3000,610,1700,26,'none','stroke="#b85b3c" stroke-dasharray="60 40" opacity=".65"');
+      // 上轨止于墙垛前(x4600)、下轨通长穿墙垛段(x4950)；加宽图案滑门 1900，初始遮显示器，点击后滑到南端盖住墙垛
+      s+=rc(1350,6,3250,12,'#2c2622','opacity=".7"') + rc(1350,632,3600,12,'#2c2622','opacity=".7"');
+      s+=rc(1210,610,1900,26,'#b85b3c') + ln(2160,610,2160,636,'opacity=".55"');
+      s+=rc(3020,610,1900,26,'none','stroke="#b85b3c" stroke-dasharray="60 40" opacity=".65"');
       s+=`<path d="M2160 600 l0 -26 m-7 8 l7 -8 l7 8" stroke="#b85b3c" fill="none" opacity=".8"/>`;
       return `<g transform="translate(${x} ${y}) scale(${w/4600} ${d/650})">${s}</g>`;
     }
@@ -2611,7 +2614,8 @@ function muralFinish(){
 }
 function buildTVWall(root,w,d,h,c){
   // 局部 X 从餐厅指向阳台，Z 从墙面朝沙发；柜体进深 650 mm。机箱横放后深 311mm 贴墙，前方留走线空间。
-  // 柜长 4600（南端止于东墙 9317 处，不穿东南角墙垛）。餐边柜(保留) | 洞洞板工作区 | 右侧书柜；带图案柜门点击滑到书柜。
+  // 柜长 4600（南端止于东墙 9317 处，柜体不穿东南角墙垛）。餐边柜(保留) | 洞洞板工作区 | 右侧书柜；
+  // 带图案柜门外移到墙垛前方，点击后滑到南端，连墙垛一起盖住。
   const g=new THREE.Group();
   g.position.set(-w/2,0,-d/2);g.scale.set(w/4.6,h/2.6,d/.65);root.add(g);
   const cream=mat('#f4ede2',{roughness:.46}), bronze=mat('#b28a57',{metalness:.68,roughness:.34});
@@ -2711,16 +2715,18 @@ function buildTVWall(root,w,d,h,c){
   for(const y of [.48,.90,1.32,1.74,2.16]){
     g.add(box(1.54,.022,.56,oak,bx2,y,.30),box(1.48,.006,.012,led.cove,bx2,y-.024,.575));
   }
-  // ===== 共用柜门：图案沿用参考图，加宽到 1.70，平时遮住显示器，点击后滑到书柜（墙垛段只靠下轨承重，上方无轨）=====
-  const dw=1.70,dy=.06,dh=2.44,dz=.60;
-  g.add(box(3.36,.03,.055,dark,2.96,2.50,dz),box(3.36,.018,.05,dark,2.96,.046,dz));  // 通长上下轨道
+  // ===== 共用柜门：图案沿用参考图，外移到墙垛前方(z=.78, 世界 x≈3.775 < 墙垛西面 3.83) =====
+  // 加宽到 1.90，上轨止于墙垛北界(lx≈4.60，墙垛段上方无轨)，下轨通长穿过墙垛段(lx≈4.95)。
+  // 门终点 sx1=3.97：门覆盖 lx 3.02~4.92，恰好盖住墙垛 lx 4.617~4.917（户型 y9317~9617）且不越出南端。
+  const dw=1.90,dy=.06,dh=2.44,dz=.78,sx1=3.97;
+  g.add(box(3.38,.03,.055,dark,2.90,2.50,dz),box(3.75,.018,.05,dark,3.08,.046,dz));  // 上轨止于墙垛前 / 下轨通长
   const slideDoor=new THREE.Group();slideDoor.position.set(ax,0,dz);g.add(slideDoor);
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(dw,dh),muralFinish());
   panel.position.set(0,dy+dh/2,.004);slideDoor.add(panel);
   slideDoor.add(box(.018,dh,.02,dark,-dw/2-.009,dy,.01),box(.018,dh,.02,dark,dw/2+.009,dy,.01),
     box(dw+.036,.018,.02,dark,0,dy-.009,.01),box(dw+.036,.018,.02,dark,0,dy+dh,.01));
   const slide={furn:true,open:false,cur:0,a0:0,a1:1,duration:.9,
-    move(t){slideDoor.position.x=ax+(bx2-ax)*t;}};
+    move(t){slideDoor.position.x=ax+(sx1-ax)*t;}};
   slideDoor.traverse(o=>{if(o.isMesh)o.userData.door=slide;});
   doors.push(slide);
   dressTVWall(g,cream,bronze);
