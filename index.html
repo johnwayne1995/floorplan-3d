@@ -549,7 +549,7 @@ const LIB = [
     ['modular','模块三人沙发',2250,880,'#e5d6bd'],
     ['sofa','三人沙发',2400,900,'#b7c4b0'],['sofa','双人沙发',1700,880,'#c3cbd6'],['cornersofa','转角沙发',2800,1700,'#b7c4b0'],
     ['armchair','单人沙发',850,850,'#d6b99a'],['beanbag','懒人沙发',800,800,'#e0b98f'],['coffeetable','茶几',1300,650,'#e8dccb'],
-    ['sidetable','边几',500,500,'#d9c3a3'],['tvstand','电视柜',2400,400,'#e2cfb4'],['tvwall','电视墙',4900,650,'#b7a99c'],['rug','地毯',2400,1700,'#d9cbb8'],
+    ['sidetable','边几',500,500,'#d9c3a3'],['tvstand','电视柜',2400,400,'#e2cfb4'],['tvwall','电视墙',4600,650,'#b7a99c'],['rug','地毯',2400,1700,'#d9cbb8'],
     ['shoecab','鞋柜',1000,350,'#efe6d8'],['shoecab','玄关柜',1400,380,'#e6dccc'],['entrycab','玄关高柜',1400,350,'#c9ae8b'],['floorlamp','落地灯',450,450,'#3d3a34'],
     ['plant','绿植',500,500,'#a9c39b'],['plant','大绿植',700,700,'#9dbb8c']]},
   {cat:'餐厨', items:[
@@ -622,8 +622,8 @@ function defaultFurniture(){ return [
   F('coffeetable','茶几',7600,7692,700,400,270,'#e8dccb'),
   F('chest','四斗柜',6235,9267,700,350,270,'#c5a17b'),
   F('plant','大绿植',6970,9537,700,700,0,'#9dbb8c'),
-  // 朝东看，左为餐厅，右为阳台。沿墙从 4700 到 9600，把阳台侧 300mm 墙垛包进书柜段。
-  F('tvwall','电视墙',9060,7150,4900,650,90),
+  // 朝东看，左为餐厅，右为阳台。沿墙从 4700 到 9300，南端止于东南角墙垛（不穿墙垛）。
+  F('tvwall','电视墙',9060,7000,4600,650,90),
   // 次卧：柜前净宽 600，床南侧距电钢琴 865
   F('bed','单人床 1.2m',4090,8070,1200,2000,270,'#e8d5b5'),
   // 次卧东墙整面珐琅板（磁吸白板 + 磁吸物件 + 涂鸦）：墙内表面 x=5860、主体 y6614–9317，
@@ -774,9 +774,12 @@ function fixState(s){
   // 兜底（幂等）：次卧原位移门衣柜东端补开放次净衣区标记，兼容更早版本缓存
   const nw=s.furniture.find(f=>f.type==='wardrobe' && f.cx===3940 && f.cy===6570 && f.w===1700 && f.d===600 && f.rot===0 && f.sliding);
   if(nw) nw.nextwear=true;
-  // 电视墙柜体由 400mm 加深到 650mm（塞进 474mm 深的 BO400 机箱），并把阳台侧墙垛并入书柜段延长到 4900（幂等）
+  // 电视墙柜体由 400mm 加深到 650mm（机箱横放后深 311 贴墙、前方留走线空间），柜长保持 4600 不穿东南角墙垛（幂等）
   const tv=s.furniture.find(f=>f.type==='tvwall' && f.cx===9060 && f.cy===7000 && f.w===4600 && f.d===400 && f.rot===90);
-  if(tv) Object.assign(tv,{cy:7150,w:4900,d:650});
+  if(tv) tv.d=650;
+  // 兜底（幂等）：修正上一版误加长到 4900/cy7150 的电视墙（会穿墙垛），回退到 4600/cy7000
+  const tv4900=s.furniture.find(f=>f.type==='tvwall' && f.cx===9060 && f.cy===7150 && f.w===4900 && f.d===650 && f.rot===90);
+  if(tv4900) Object.assign(tv4900,{cy:7000,w:4600});
   s.layoutRev=d.layoutRev;
   s.rooms = Object.assign(d.rooms, s.rooms || {});
   s.demolished = s.demolished || []; s.measures = s.measures || [];
@@ -938,8 +941,8 @@ function furnSVG(t,w,d,c,ex,f){
     case 'coffeetable': return rc(x,y,w,d,c,'rx="80"') + rc(x+60,y+60,w-120,d-120,shade(c,1.06),'rx="50"');
     case 'tvstand': return rc(x,y,w,d,c) + rc(x+w*.15,y+30,w*.7,55,'#3a3a3a');
     case 'tvwall': {
-      // 与三维共用 4900 × 650 基准：餐边柜 | 洞洞板工作区 | 含墙垛的书柜 + 共用图案滑门
-      let s=rc(0,0,4900,650,'#ded3c4');
+      // 与三维共用 4600 × 650 基准：餐边柜 | 洞洞板工作区 | 书柜(南端止于墙垛) + 加宽共用图案滑门
+      let s=rc(0,0,4600,650,'#ded3c4');
       s+=rc(140,0,1180,600,'#b79368') + rc(175,32,1110,536,'#f2e4ce');
       s+=ln(730,32,730,568,'opacity=".5"');
       s+=rc(1420,0,1480,650,'#3a3430');
@@ -947,16 +950,16 @@ function furnSVG(t,w,d,c,ex,f){
       for(let px=1450;px<2880;px+=50) s+=`<circle cx="${px}" cy="44" r="3.5" fill="#646b72"/>`;
       for(let px=1450;px<2880;px+=50) s+=`<circle cx="${px}" cy="76" r="3.5" fill="#646b72"/>`;
       s+=rc(1806,140,708,24,'#1d1d1f','rx="4"');                     // 32 寸显示器
-      s+=rc(2005,78,311,474,'#c9ced2','rx="8"') + rc(2020,95,281,440,'#9fb6c4','opacity=".55" rx="4"'); // BO400 311×474
-      for(let i=0;i<3;i++) s+=`<circle cx="2280" cy="${140+i*115}" r="22" fill="#69c8ff" opacity=".7"/>`;
-      s+=rc(2950,0,1870,650,'#ecdbc4');
-      for(let i=1;i<7;i++) s+=ln(2950+i*267,40,2950+i*267,610,'opacity=".4"');
-      // 通长轨道 + 加宽图案滑门（初始遮住显示器，点击后滑到书柜，虚线为终点）
-      s+=rc(1350,6,3500,12,'#2c2622','opacity=".7"') + rc(1350,632,3500,12,'#2c2622','opacity=".7"');
+      s+=rc(1923,78,474,311,'#c9ced2','rx="8"') + rc(1938,95,444,277,'#9fb6c4','opacity=".55" rx="4"'); // BO400 横放 474×311
+      for(let i=0;i<3;i++) s+=`<circle cx="${2050+i*100}" cy="140" r="22" fill="#69c8ff" opacity=".7"/>`;
+      s+=rc(2950,0,1580,650,'#ecdbc4');
+      for(let i=1;i<6;i++) s+=ln(2950+i*263,40,2950+i*263,610,'opacity=".4"');
+      // 通长下轨 + 加宽图案滑门（初始遮住显示器，点击后滑到书柜，虚线为终点）
+      s+=rc(1350,6,3360,12,'#2c2622','opacity=".7"') + rc(1350,632,3360,12,'#2c2622','opacity=".7"');
       s+=rc(1310,610,1700,26,'#b85b3c') + ln(2160,610,2160,636,'opacity=".55"');
-      s+=rc(3035,610,1700,26,'none','stroke="#b85b3c" stroke-dasharray="60 40" opacity=".65"');
+      s+=rc(3000,610,1700,26,'none','stroke="#b85b3c" stroke-dasharray="60 40" opacity=".65"');
       s+=`<path d="M2160 600 l0 -26 m-7 8 l7 -8 l7 8" stroke="#b85b3c" fill="none" opacity=".8"/>`;
-      return `<g transform="translate(${x} ${y}) scale(${w/4900} ${d/650})">${s}</g>`;
+      return `<g transform="translate(${x} ${y}) scale(${w/4600} ${d/650})">${s}</g>`;
     }
     case 'rug': return rc(x,y,w,d,c,'rx="40" fill-opacity=".6"') + rc(x+90,y+90,w-180,d-180,'none','rx="30" stroke-dasharray="3 3" opacity=".6"');
     case 'plant': {
@@ -2607,10 +2610,10 @@ function muralFinish(){
   return muralMat;
 }
 function buildTVWall(root,w,d,h,c){
-  // 局部 X 从餐厅指向阳台，Z 从墙面朝沙发；柜体进深 650 mm，才能塞进 474 mm 深的机箱。
-  // 餐边柜(保留) | 洞洞板电竞工作区 | 右侧书柜；带参考图图案的柜门平时遮住显示器，点击后滑到书柜。
+  // 局部 X 从餐厅指向阳台，Z 从墙面朝沙发；柜体进深 650 mm。机箱横放后深 311mm 贴墙，前方留走线空间。
+  // 柜长 4600（南端止于东墙 9317 处，不穿东南角墙垛）。餐边柜(保留) | 洞洞板工作区 | 右侧书柜；带图案柜门点击滑到书柜。
   const g=new THREE.Group();
-  g.position.set(-w/2,0,-d/2);g.scale.set(w/4.9,h/2.6,d/.65);root.add(g);
+  g.position.set(-w/2,0,-d/2);g.scale.set(w/4.6,h/2.6,d/.65);root.add(g);
   const cream=mat('#f4ede2',{roughness:.46}), bronze=mat('#b28a57',{metalness:.68,roughness:.34});
   const shadow=mat('#48382b'), oak=mat('#ecdbc4');
   const dark=mat('#2c2622',{roughness:.5});
@@ -2618,9 +2621,9 @@ function buildTVWall(root,w,d,h,c){
     const p=new THREE.Mesh(new THREE.PlaneGeometry(width,height),mediaFinish(type));
     p.position.set(x,y+height/2,z);p.raycast=()=>{};g.add(p);
   }
-  g.add(box(4.9,2.6,.03,darker(c,.9),2.45,0,.014),
-    box(4.9,.03,.62,shadow,2.45,0,.31),box(4.9,.03,.62,shadow,2.45,2.57,.31),
-    box(4.9,.06,.03,shadow,2.45,0,.605));
+  g.add(box(4.6,2.6,.03,darker(c,.9),2.3,0,.014),
+    box(4.6,.03,.62,shadow,2.3,0,.31),box(4.6,.03,.62,shadow,2.3,2.57,.31),
+    box(4.6,.06,.03,shadow,2.3,0,.605));
   // ===== 餐边柜（原展示柜，保留）：石纹双门底柜 + 两层开放格，随柜体一并加深 =====
   const mid=.73;
   g.add(box(1.18,2.6,.028,oak,mid,0,.014),
@@ -2671,8 +2674,8 @@ function buildTVWall(root,w,d,h,c){
     rbox(mw+.026,mh+.026,.024,hwMat(),ax,.70,.14,.008),
     box(mw+.02,mh+.02,.004,'#100f0f',ax,.713,.153),
     box(mw,mh,.003,mediaFinish('monitor'),ax,.713,.156));
-  // 乔思伯 BO400（B400）真实尺寸：311 宽 × 489 高 × 474 深（含脚座），落地于显示器正下方
-  const cw=.311,ch=.489,cd=.474,cz=.315,cy=.012;
+  // 乔思伯 BO400 真实尺寸 474深×311宽×489高，横放：474 沿墙、311 朝房、489 高，贴墙落地于显示器正下方
+  const cw=.474,ch=.489,cd=.311,cz=.185,cy=.012;
   const alu=mat('#c9ced2',{metalness:.62,roughness:.3}),
         glass=mat('#9fb6c4',{transparent:true,opacity:.19,roughness:.08,metalness:.16,side:THREE.DoubleSide,depthWrite:false}),
         frame=mat('#b9c0c5',{metalness:.66,roughness:.28}),
@@ -2684,32 +2687,33 @@ function buildTVWall(root,w,d,h,c){
     for(const sz of [-1,1]) g.add(box(cw,.02,.024,frame,ax,yy,cz+sz*(cd/2-.012)));
     for(const sx of [-1,1]) g.add(box(.024,.02,cd,frame,ax+sx*(cw/2-.012),yy,cz));
   }
-  // 三面玻璃侧透（海景房）+ 内部硬件
-  for(const sx of [-1,1]) g.add(box(.004,ch-.05,cd-.05,glass,ax+sx*(cw/2-.002),cy+.025,cz));
+  // 海景房侧透：正面（朝房）与左右两侧玻璃，顶盖铝板
   g.add(box(cw-.05,ch-.05,.004,glass,ax,cy+.025,cz+cd/2-.002),
     box(cw-.05,.004,cd-.05,glass,ax,cy+ch-.004,cz));
+  for(const sx of [-1,1]) g.add(box(.004,ch-.05,cd-.05,glass,ax+sx*(cw/2-.002),cy+.025,cz));
+  // 内部硬件：显卡沿墙横插、主板沿墙、3 个 RGB 风扇沿墙排在侧透玻璃前
   g.add(box(cw-.07,.09,cd-.07,mat('#33383d',{roughness:.7}),ax,cy,cz),
-    box(.006,.30,.32,mat('#202c26',{roughness:.8}),ax-.075,cy+.10,cz-.03),
-    box(.20,.045,.12,mat('#2b3036',{metalness:.4,roughness:.5}),ax-.02,cy+.24,cz-.02));
+    box(.30,.012,.11,mat('#202c26',{roughness:.8}),ax-.05,cy+.16,cz-.02),
+    box(.26,.004,.24,mat('#2b3036',{metalness:.4,roughness:.5}),ax,cy+.30,cz-.02));
   for(let i=0;i<3;i++){
-    g.add(rot(cyl(.058,.058,.008,mat('#3c444b',{roughness:.6}),ax+.055,cy+.10+i*.115,cz+cd/2-.045),Math.PI/2,0,0),
-      rot(cyl(.036,.036,.009,rgbFan,ax+.055,cy+.10+i*.115,cz+cd/2-.038),Math.PI/2,0,0));
+    g.add(rot(cyl(.058,.058,.008,mat('#3c444b',{roughness:.6}),ax-.14+i*.14,cy+.10,cz+cd/2-.045),Math.PI/2,0,0),
+      rot(cyl(.036,.036,.009,rgbFan,ax-.14+i*.14,cy+.10,cz+cd/2-.038),Math.PI/2,0,0));
   }
   g.add(box(cw-.04,.028,.008,alu,ax,cy+ch-.03,cz+cd/2-.001),
     box(.014,.006,.003,'#6fd0ff',ax-.06,cy+ch-.016,cz+cd/2+.003),
     box(.012,.004,.003,'#4a5054',ax-.03,cy+ch-.015,cz+cd/2+.003),
     box(.012,.004,.003,'#4a5054',ax-.012,cy+ch-.015,cz+cd/2+.003));
-  // ===== 右侧到顶开放书柜（含阳台侧墙垛段，随柜体加深，书籍靠前沿立放）=====
-  const bx2=3.885,bw2=1.87;
+  // ===== 右侧到顶开放书柜（贴东墙，南端止于墙垛北界，不穿墙垛；书籍靠前沿立放）=====
+  const bx2=3.72,bw2=1.58;
   g.add(box(bw2,2.6,.028,darker(c,.86),bx2,0,.014),
-    box(.028,2.6,.60,oak,2.964,0,.31),box(.028,2.6,.60,oak,4.806,0,.31),
+    box(.028,2.6,.60,oak,2.944,0,.31),box(.028,2.6,.60,oak,4.496,0,.31),
     box(bw2,.03,.60,oak,bx2,0,.31),box(bw2,.03,.60,oak,bx2,2.57,.31));
   for(const y of [.48,.90,1.32,1.74,2.16]){
-    g.add(box(1.83,.022,.56,oak,bx2,y,.30),box(1.77,.006,.012,led.cove,bx2,y-.024,.575));
+    g.add(box(1.54,.022,.56,oak,bx2,y,.30),box(1.48,.006,.012,led.cove,bx2,y-.024,.575));
   }
-  // ===== 共用柜门：图案沿用参考图，柜门随柜体加深到前沿并加宽，平时遮住显示器，点击后滑到书柜 =====
+  // ===== 共用柜门：图案沿用参考图，加宽到 1.70，平时遮住显示器，点击后滑到书柜（墙垛段只靠下轨承重，上方无轨）=====
   const dw=1.70,dy=.06,dh=2.44,dz=.60;
-  g.add(box(3.50,.03,.055,dark,3.10,2.50,dz),box(3.50,.018,.05,dark,3.10,.046,dz));  // 通长上下轨道
+  g.add(box(3.36,.03,.055,dark,2.96,2.50,dz),box(3.36,.018,.05,dark,2.96,.046,dz));  // 通长上下轨道
   const slideDoor=new THREE.Group();slideDoor.position.set(ax,0,dz);g.add(slideDoor);
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(dw,dh),muralFinish());
   panel.position.set(0,dy+dh/2,.004);slideDoor.add(panel);
@@ -2745,19 +2749,19 @@ function dressTVWall(g,cream,bronze){
         x+.022*Math.sin(b),y+.022*Math.cos(b),z+.005*k,10),.35,0,-b));
     }
   }
-  // 右侧书柜（含并入的墙垛段）每层书列与少量摆件，书脊朝前沿。
+  // 右侧书柜（南端止于墙垛北界）每层书列与少量摆件，书脊朝前沿。
   const cols=['#efe7d9','#4e382b','#8a5a49','#3f5a42','#2f3f5e','#c69762','#d9cbb8'];
   const shelfY=[.03,.502,.922,1.342,1.762,2.182];
   shelfY.forEach((sy,k)=>{
     let x=3.02;
-    for(let i=0;i<16;i++){
+    for(let i=0;i<13;i++){
       const bw=.028+((i*7+k)%4)*.008,bh=.20+((i*5+k)%5)*.026;
       g.add(box(bw,bh,.20,cols[(i+k*2)%cols.length],x+bw/2,sy,.44));
       x+=bw+.004;
-      if(x>4.42) break;
+      if(x>4.22) break;
     }
-    if(k===1||k===4) g.add(lathe([[0,0],[.038,0],[.05,.05],[.042,.12],[.016,.14]],sand,4.60,sy,.44));
-    if(k===3) g.add(blob(.06,.05,.055,mat('#e8e1d4',{roughness:.4}),4.66,sy+.05,.44));
+    if(k===1||k===4) g.add(lathe([[0,0],[.038,0],[.05,.05],[.042,.12],[.016,.14]],sand,4.40,sy,.44));
+    if(k===3) g.add(blob(.06,.05,.055,mat('#e8e1d4',{roughness:.4}),4.46,sy+.05,.44));
   });
   // 无地台：工作区只在洞洞板上挂件，不再摆台面小物与人形雕塑。
 }
