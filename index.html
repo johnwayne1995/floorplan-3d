@@ -2487,19 +2487,40 @@ function mediaFinish(kind){
     ctx.scale(1,2.5);ctx.fillStyle='#ffead1';ctx.font='132px monospace';
     ctx.textAlign='center';ctx.fillText('22:10',n/2,149);
   }else if(kind==='monitor'){
-    // 32 寸显示器桌面：淡蓝桌面 + 任务栏 + 两个窗口
-    const bg=ctx.createLinearGradient(0,0,n,n);
-    bg.addColorStop(0,'#2d6f9e');bg.addColorStop(.55,'#4b91bd');bg.addColorStop(1,'#9fc9d8');
+    // 55 寸电竞显示器壁纸：明亮 RGB 霓虹渐变 + 大号发光游戏元素（远景也醒目）
+    const bg=ctx.createLinearGradient(0,0,n,0);
+    bg.addColorStop(0,'#ff2e88');bg.addColorStop(.33,'#7a3cff');bg.addColorStop(.66,'#00c8ff');bg.addColorStop(1,'#23ffb9');
     ctx.fillStyle=bg;ctx.fillRect(0,0,n,n);
-    ctx.fillStyle='rgba(255,255,255,.10)';
-    ctx.beginPath();ctx.moveTo(0,n*.72);ctx.lineTo(n*.45,n*.18);ctx.lineTo(n,n*.52);ctx.lineTo(n,n);ctx.lineTo(0,n);ctx.fill();
-    ctx.fillStyle='rgba(250,251,252,.90)';ctx.fillRect(58,72,256,186);
-    ctx.fillStyle='#dfe7ec';ctx.fillRect(58,72,256,26);
-    ctx.fillStyle='rgba(250,251,252,.86)';ctx.fillRect(232,206,222,196);
-    ctx.fillStyle='#dfe7ec';ctx.fillRect(232,206,222,24);
-    for(let i=0;i<5;i++){ctx.fillStyle=['#d7635c','#e0a24a','#5fa577','#6d84c4','#b98ac4'][i];ctx.fillRect(74,116+i*26,120-24*(i%2),12);}
-    ctx.fillStyle='rgba(18,28,36,.45)';ctx.fillRect(0,n-34,n,34);
-    for(let i=0;i<6;i++){ctx.fillStyle=['#e8eef2','#e8eef2','#7fb3d5','#e8eef2','#c8d6df','#e8eef2'][i];ctx.fillRect(28+i*40,n-26,22,18);}
+    // 暗角压边，突出中心
+    const vg=ctx.createRadialGradient(n*.5,n*.5,n*.3,n*.5,n*.5,n*.78);
+    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,10,18,.55)');
+    ctx.fillStyle=vg;ctx.fillRect(0,0,n,n);
+    // 斜向霓虹网格
+    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;
+    for(let i=-8;i<8;i++){ctx.beginPath();ctx.moveTo(i*70,0);ctx.lineTo(i*70+400,n);ctx.stroke();}
+    // 中心大徽标：白色发光圆环 + 内圆 + 十字准星
+    ctx.save();ctx.shadowColor='#ffffff';ctx.shadowBlur=40;
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=14;ctx.beginPath();ctx.arc(n*.5,n*.42,110,0,7);ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=6;
+    ctx.beginPath();ctx.arc(n*.5,n*.42,74,0,7);ctx.stroke();
+    // 十字准星
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(n*.5-60,n*.42-5,120,10);ctx.fillRect(n*.5-5,n*.42-60,10,120);
+    ctx.save();ctx.shadowColor='#ffe14d';ctx.shadowBlur=22;
+    ctx.fillStyle='#ffe14d';ctx.font='bold 88px monospace';ctx.textAlign='center';
+    ctx.fillText('GAME',n*.5,n*.46);
+    ctx.restore();
+    ctx.fillStyle='#ffffff';ctx.font='bold 30px monospace';
+    ctx.fillText('READY PLAYER ONE',n*.5,n*.70);
+    // 顶部 HUD
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(36,36,n-72,16);
+    ctx.fillStyle='#00ffb9';ctx.fillRect(36,36,(n-72)*.72,16);
+    ctx.fillStyle='#ffffff';ctx.font='bold 24px monospace';ctx.textAlign='left';
+    ctx.fillText('FPS 240   PING 8ms',52,76);
+    // 底部任务栏
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,n-46,n,46);
+    for(let i=0;i<6;i++){ctx.fillStyle=['#ff2e88','#00c8ff','#7a3cff','#23ffb9','#ffd166','#ff6b5e'][i];ctx.fillRect(30+i*50,n-36,30,24);}
   }else if(kind==='pegboard'){
     // 电竞房整面金属洞洞板：炭灰拉丝底 + 均匀圆孔阵列（25mm 孔距）
     ctx.fillStyle='#2c3034';ctx.fillRect(0,0,n,n);
@@ -2665,19 +2686,43 @@ function buildTVWall(root,w,d,h,c){
         rgbB=mat('#ff83c8',{emissive:0xd43a9a,emissiveIntensity:1.05,roughness:.5});
   g.add(box(.008,2.0,.008,rgbA,1.455,.40,.062),box(.008,2.0,.008,rgbB,3.225,.40,.062),
     cyl(.033,.033,.008,bronze,ax,2.59,.59),cyl(.026,.026,.006,led.cove,ax,2.585,.59));
-  // 洞洞板挂件：小搁板 + 手柄、耳机挂架
-  g.add(box(.30,.014,.13,oak,ax+.50,1.30,.12),
-    rot(blob(.045,.026,.05,mat('#3a3f45',{roughness:.6}),ax+.50,1.314,.12),0,0,.2),
-    rod([ax-.52,1.55,.055],[ax-.52,1.55,.13],.004,mat('#9aa2a8',{metalness:.5}),.004),
-    box(.12,.026,.03,'#2f343a',ax-.52,1.47,.13),
-    rod([ax-.56,1.47,.13],[ax-.56,1.41,.13],.006,'#2f343a'),
-    rod([ax-.48,1.47,.13],[ax-.48,1.41,.13],.006,'#2f343a'));
+  // ===== 洞洞板挂件：耳机挂架(左)、游戏手柄(右)、Switch 主机(显示器上方) =====
+  const darkPlastic=mat('#24282d',{roughness:.55}), lightPlastic=mat('#c9ced4',{roughness:.4}),
+        joyRed=mat('#e73f4c',{roughness:.5}), joyBlue=mat('#2fa8e0',{roughness:.5}),
+        accGold=mat('#d8a94e',{metalness:.5,roughness:.4});
+  // 左侧：耳机挂架（两根挂钩 + 横杆）
+  g.add(rod([ax-.56,1.70,.055],[ax-.56,1.70,.15],.005,mat('#9aa2a8',{metalness:.5}),.005),
+    rod([ax-.48,1.70,.055],[ax-.48,1.70,.15],.005,mat('#9aa2a8',{metalness:.5}),.005),
+    rod([ax-.56,1.70,.10],[ax-.48,1.70,.10],.004,mat('#9aa2a8',{metalness:.5})));
+  // 显示器上方居中：Switch 主机（横置，红蓝 Joy-Con 贴合机身两侧）
+  const sw=ax, sy=1.78;
+  g.add(rbox(.46,.12,.035,darkPlastic,sw,sy,.14,.006),                      // 机身（含 Joy-Con 座）
+    box(.26,.095,.004,'#16212e',sw,sy+.004,.158),                           // 屏幕
+    rbox(.06,.12,.042,joyRed,sw-.20,sy,.14,.006),                           // 左 Joy-Con（红，贴合）
+    rbox(.06,.12,.042,joyBlue,sw+.20,sy,.14,.006));                         // 右 Joy-Con（蓝，贴合）
+  g.add(cyl(.007,.007,.005,accGold,sw-.20,sy+.02,.16),                      // 左摇杆
+    cyl(.007,.007,.005,accGold,sw+.20,sy-.02,.16));                         // 右摇杆
+  g.add(box(.013,.013,.003,lightPlastic,sw-.20,sy-.035,.16),                // 左方向键
+    box(.012,.012,.003,lightPlastic,sw+.20,sy+.035,.16));                   // 右按键
+  // 显示器右侧：游戏手柄（握把朝下，挂在显示器右缘外）
+  const gp=3.02, gy=1.52;
+  g.add(rbox(.34,.11,.05,darkPlastic,gp,gy,.13,.022),                       // 手柄主体
+    blob(.085,.12,.05,darkPlastic,gp-.125,gy-.085,.13),                     // 左握把
+    blob(.085,.12,.05,darkPlastic,gp+.125,gy-.085,.13));                    // 右握把
+  g.add(cyl(.028,.028,.007,lightPlastic,gp-.05,gy+.02,.16),                 // 左摇杆
+    cyl(.028,.028,.007,lightPlastic,gp+.05,gy+.02,.16));                    // 右摇杆
+  for(let i=0;i<4;i++){                                                    // 右侧 A/B/X/Y 按键
+    const a=i*Math.PI/2;
+    g.add(cyl(.013,.013,.004,['#6ad9ff','#ff6ec7','#ffd166','#7dffa0'][i],gp+.05+Math.cos(a)*.034,gy+.02+Math.sin(a)*.034,.165));
+  }
+  g.add(box(.038,.007,.004,'#3a3f45',gp-.05,gy+.012,.165),                  // 十字键横
+    box(.007,.038,.004,'#3a3f45',gp-.05,gy+.012,.165));                     // 十字键竖
   // 55 寸显示器（16:9，约 1218 × 685 mm），挂装在洞洞板上（屏幕在板前约 20mm）
   const mw=1.218,mh=mw*9/16;
   g.add(box(.09,.09,.09,blackMetal(),ax,.86,.17),
     rbox(mw+.026,mh+.026,.024,hwMat(),ax,.70,.18,.008),
-    box(mw+.02,mh+.02,.004,'#100f0f',ax,.713,.183),
-    box(mw,mh,.003,mediaFinish('monitor'),ax,.713,.186));
+    box(mw+.02,mh+.02,.004,'#100f0f',ax,.713,.181),
+    box(mw,mh,.003,mediaFinish('monitor'),ax,.713,.225));
   // 乔思伯 BO400 真实尺寸 474深×311宽×489高，横放：474 沿墙、311 朝房、489 高，落地于显示器正下方、略靠前（离墙留走线）
   const cw=.474,ch=.489,cd=.311,cz=.32,cy=.012;
   const alu=mat('#c9ced2',{metalness:.62,roughness:.3}),
